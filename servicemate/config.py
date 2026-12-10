@@ -47,7 +47,7 @@ class Config:
     model: str = _env("SM_MODEL", "qwen2.5:3b-instruct")
     base_url: str = _env("SM_BASE_URL", "http://localhost:11434")
     api_key: str = _env("SM_API_KEY", "")
-    request_timeout: int = _env("SM_TIMEOUT", 120)
+    request_timeout: int = _env("SM_TIMEOUT", 300)
     seed: int = _env("SM_SEED", 42)
 
     # generation settings per turn type (Task 2d) - chosen from experiments/exp_temperature.py
@@ -58,7 +58,7 @@ class Config:
 
     # ---- Prompting ---------------------------------------------------------
     system_prompt_version: str = _env("SM_PROMPT_VERSION", "v2")   # v1 | v2
-    nlu_mode: str = _env("SM_NLU_MODE", "fewshot")                  # zeroshot | fewshot | cot
+    nlu_mode: str = _env("SM_NLU_MODE", "cot")                  # zeroshot | fewshot | cot
 
     # ---- Special challenge: small context window -------------------------
     context_window: int = _env("SM_CONTEXT_WINDOW", 3000)   # whole prompt incl. reply reserve

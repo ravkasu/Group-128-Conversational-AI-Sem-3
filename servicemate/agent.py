@@ -360,12 +360,19 @@ class ServiceMate:
                 self.state.react_trace = []
                 logger.log("confirmation", decision="asked", tool=action)
                 return f"Please confirm: {res['data']['summary']}. Shall I go ahead? (yes/no)"
+            code = (res.get("error") or {}).get("code", "")
+            if not res["ok"] and action in WRITE_TOOLS and code.startswith("rule_"):
+                # a business rule refused the change: replanning cannot fix it -> stop and say why
+                logger.log("react_stop", reason="business_rule", code=code, steps=steps)
+                self.state.react_trace = []
+                return "Sorry, I can't do that: " + self._error_text(res) + " Nothing has been changed."
             if res["ok"] and isinstance(res["data"], dict) and res["data"].get("duplicate_request"):
                 self.state.react_trace = []
                 return self._already_done_text(action, res["data"])
         logger.log("react_stop", reason="max_steps_or_repeats", steps=steps)
         self.state.react_trace = []
-        last_err = next((json.loads(t["observation"]) for t in reversed(trace) if not t.get("ok") and t.get("observation", "").startswith("{")), None)
+        last_err = next((json.loads(t["observation"]) for t in reversed(trace) if not t.get("ok")
+                         and t.get("observation", "").startswith("{") and "repeated_call" not in t["observation"]), None)
         if last_err:
             return "I couldn't complete that: " + self._error_text(last_err) + " Nothing has been changed."
         return "I couldn't complete that request in a reliable way, so nothing has been changed. Could you rephrase or give more details?"
@@ -555,7 +562,9 @@ class ServiceMate:
     def _error_text(res) -> str:
         e = res.get("error", {})
         code, msg = e.get("code", ""), e.get("message", "")
-        if code in ("backend_down", "backend_timeout", "internal"):
+        if code == "internal":
+            return "something went wrong while processing that request on our side."
+        if code in ("backend_down", "backend_timeout"):
             return "our booking system is not responding right now, so I could not check or change anything. Please try again in a few minutes."
         if code == "not_found":
             return msg[0].upper() + msg[1:] + "." if msg else "Not found."

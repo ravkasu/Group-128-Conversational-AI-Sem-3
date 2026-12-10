@@ -220,8 +220,12 @@ class Toolbox:
             q += " AND transmission=?"
             params.append(str(transmission).lower())
         if min_seats:
+            try:
+                min_seats = int(min_seats)
+            except (TypeError, ValueError):
+                raise ToolError("bad_input", "min_seats must be a number")
             q += " AND seats>=?"
-            params.append(int(min_seats))
+            params.append(min_seats)
         cars = [dict(x) for x in self.conn.execute(q + " ORDER BY daily_rate", params)]
         free = [
             {"car_id": c["car_id"], "model": c["model"], "class": c["car_class"], "seats": c["seats"],
@@ -351,7 +355,8 @@ class Toolbox:
     def call(self, name: str, args: dict, confirmed: bool = False) -> dict:
         """Validate, execute, retry transient failures once, and log. Never raises."""
         t0 = time.time()
-        args = dict(args or {})
+        args = {str(k).rstrip("?"): v for k, v in dict(args or {}).items()
+                if not (isinstance(v, str) and v.strip().lower() in ("any", "default", "unknown", "none", "", "null"))}
         if name not in TOOL_SPECS:
             res = _err("unknown_tool", f"no tool named {name}; tools: {', '.join(TOOL_SPECS)}")
             logger.log("tool_call", tool=name, args=logger.redact(args), ok=False, error=res["error"], latency_ms=0)

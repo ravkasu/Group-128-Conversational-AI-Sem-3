@@ -48,6 +48,11 @@ REQUIRED = {
 }
 
 _P = ROOT / "prompts"
+PLACEHOLDERS = {"any", "default", "unknown", "none", "null", "n/a", "na", "not specified", "unspecified", "-", "?"}
+RENTAL_WORDS = re.compile(r"\b(car|cars|book|booking|bookings|reservation|rent|rental|hatchback|sedan|suv|ev|luxury|branch|deposit|"
+                          r"policy|cancel|pickup|pick up|return|airport|koramangala|pune|hyderabad|hitech|hours|fuel|licen[cs]e)\b", re.I)
+SLOT_WORDS = {"car_class": r"hatch|sedan|suv|luxury|bmw|mercedes|\bev\b|electric|premium|small|compact|big car|7.?seat",
+              "transmission": r"auto|manual|stick|gear"}
 _YES = re.compile(r"^\s*(yes|y|yeah|yep|sure|ok|okay|confirm|confirmed|go ahead|do it|please do|haan|ha|theek hai|book it|yes please)[.! ]*$", re.I)
 _NO = re.compile(r"^\s*(no|n|nope|don't|do not|stop|cancel that|nahi|not now|no thanks)[.! ]*$", re.I)
 _HI = re.compile(r"^\s*(hi|hello|hey|good (morning|evening|afternoon)|namaste)[.! ]*$", re.I)
@@ -114,7 +119,7 @@ class NLU:
             except ValueError:
                 raw, errs = None, ["output is not valid JSON"]
             else:
-                raw, errs, repaired = self.check_and_repair(raw, text, session_date)
+                raw, errs, repaired = self.check_and_repair(raw, text, session_date, context)
             if raw is not None and not errs:
                 result = raw
                 logger.log("nlu_check", mode=self.mode, ok=True, attempts=attempt + 1, errors=errors_hist,
@@ -132,7 +137,7 @@ class NLU:
         return result
 
     # ------------------------------------------------------------------ checks
-    def check_and_repair(self, raw, text, session_date):
+    def check_and_repair(self, raw, text, session_date, context=""):
         """Return (cleaned, errors, repaired_flag). Errors that cannot be repaired are returned."""
         errs, repaired = [], False
         if not isinstance(raw, dict):
@@ -159,7 +164,8 @@ class NLU:
                 continue
             s2 = {}
             for k, v in slots.items():
-                if v in (None, "", [], "null", "unknown", "N/A"):
+                if v in (None, "", []) or (isinstance(v, str) and v.strip().lower() in PLACEHOLDERS):
+                    repaired = True          # model filled an unknown slot with a placeholder
                     continue
                 if k not in SLOTS:
                     repaired = True          # drop invented slot names silently
@@ -169,6 +175,24 @@ class NLU:
                     errs.append(e)
                 elif v2 is not None:
                     s2[k] = v2
+            # ---- grounding: drop values the customer never gave (hallucinated details)
+            ground = (text + " " + context).lower()
+            for k in list(s2):
+                if k in ("car_id", "reservation_id") and str(s2[k]).lower() not in ground.replace(" ", "-") \
+                        and str(s2[k]).lower().replace("-", "") not in ground.replace("-", "").replace(" ", ""):
+                    s2.pop(k); repaired = True
+                elif k in SLOT_WORDS and not re.search(SLOT_WORDS[k], ground):
+                    s2.pop(k); repaired = True
+            has_date_words = bool(dateres.hints(text, session_date)["dates"]) or re.search(
+                r"\d|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|today|tomorrow|day|week|weekend|monday|tuesday|"
+                r"wednesday|thursday|friday|saturday|sunday", text.lower()) or re.search(r"\d{4}-\d{2}-\d{2}", context)
+            if not has_date_words:
+                for dk in ("pickup_date", "return_date", "duration_days"):
+                    if dk in s2:
+                        s2.pop(dk); repaired = True
+            # ---- intent/slot consistency: a policy topic means a policy question
+            if "policy_topic" in s2 and name != "policy_question":
+                name, s2, repaired = "policy_question", {"policy_topic": s2["policy_topic"]}, True
             # ---- date repair with the resolver (own improvement) + business-rule checks
             if CONFIG.date_resolver and hints["dates"] and name in ("search_cars", "book_car", "price_quote", "modify_booking"):
                 ds = [x["date"] for x in hints["dates"]]
@@ -199,14 +223,25 @@ class NLU:
                 entry["rule_issues"] = issues     # business rule: ask the customer, do not guess
             clean.append(entry)
         mem = []
+        forget_words = re.search(r"\b(forget|delete|remove|erase|don'?t remember|no longer)\b", text, re.I)
         for m in raw.get("memory") or []:
             if not isinstance(m, dict) or m.get("op") not in ("remember", "forget"):
                 repaired = True
                 continue
+            if m["op"] == "forget" and not forget_words:
+                repaired = True              # a forget the customer never asked for is dropped
+                continue
             key = str(m.get("key", "other")).lower()
             if key not in MEM_KEYS:
                 key, repaired = "other", True
-            mem.append({"op": m["op"], "key": key, "value": str(m.get("value", ""))[:80]})
+            val = str(m.get("value", ""))[:80]
+            if key == "preferred_location" and self.aliases.get(val.lower()):
+                val = {"BLR-AIR": "Bengaluru Airport", "BLR-KOR": "Koramangala", "HYD-HTC": "Hitech City",
+                       "PUN-STN": "Pune Station"}[self.aliases[val.lower()]]
+            mem.append({"op": m["op"], "key": key, "value": val})
+        if clean and all(i["intent"] == "out_of_scope" for i in clean) and RENTAL_WORDS.search(text):
+            errs.append("the message mentions car-rental requests; extract each rental request as its own intent "
+                        "and use out_of_scope only for the unrelated part")
         if errs:
             return None, errs, repaired
         if not clean:

@@ -30,8 +30,15 @@ ollama pull "$MODEL_A" && ollama pull "$MODEL_B" || { echo "model download faile
 # 3. Unit tests (mock model, no LLM)
 SM_BACKEND=mock python -m pytest -q || echo "WARNING: unit tests failed"
 
-# 4. Clean previous runs so the log contains ONLY the final runs
-rm -f logs/servicemate.jsonl results/*.json results/REPORT_TABLES.md
+# 4. Archive any previous run (kept as evidence for the failure analysis), so the live log
+#    contains ONLY the final runs
+if [ -f logs/servicemate.jsonl ]; then
+  A="logs/archive/run_$(date +%Y%m%d_%H%M)"; mkdir -p "$A"
+  mv logs/servicemate.jsonl "$A/"; mv results/*.json results/REPORT_TABLES.md results/figures "$A/" 2>/dev/null
+  cp results/run_console.txt "$A/" 2>/dev/null
+  echo "previous run archived in $A"
+fi
+rm -f results/RUN_FINISHED
 rm -rf runs state/*.json data/servicemate.db
 
 # 5. All experiments + tables (about 60-120 minutes)
