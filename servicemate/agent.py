@@ -123,6 +123,12 @@ class ServiceMate:
         except LLMError:
             reply = ("Sorry, my language service is not responding right now, so I can't process that safely. "
                      "Nothing has been changed. Please try again in a minute.")
+        except CrashForTest:
+            raise
+        except Exception as e:          # never crash in front of the customer
+            logger.log("internal_error", error=f"{type(e).__name__}: {e}"[:300])
+            self.state.status, self.state.task = "idle", {}
+            reply = "Sorry, something went wrong on my side while handling that. Nothing has been changed. Could you rephrase?"
         self.stm.add("assistant", reply)
         self.state.last_question = reply if reply.rstrip().endswith("?") else ""
         self.state.save()
@@ -314,22 +320,35 @@ class ServiceMate:
         steps = len(trace)
         while steps < CONFIG.react_max_steps:
             steps += 1
-            msgs = self._react_prompt(item, trace)
-            try:
-                out = self.llm.chat(msgs, purpose="react", temperature=CONFIG.temp_react, max_tokens=250, json_mode=True)
-                step = extract_json(out.text)
-            except LLMError:
-                raise
-            except ValueError:
-                trace.append({"thought": "", "observation": "Your last output was not valid JSON. Output one JSON object.", "key": "badjson"})
-                logger.log("react_step", step=steps, bad_output=True)
-                continue
+            seed = self._seed_step(item) if not trace else None
+            if seed:
+                # hybrid ReAct: the obvious first action is taken by code (run 1/2 showed the 3B planner
+                # often fumbles it); the LLM plans every later step (recovery, alternatives)
+                step = seed
+                logger.log("react_seed", action=seed["action"])
+            else:
+                msgs = self._react_prompt(item, trace)
+                try:
+                    out = self.llm.chat(msgs, purpose="react", temperature=CONFIG.temp_react, max_tokens=250, json_mode=True)
+                    step = extract_json(out.text)
+                except LLMError:
+                    raise
+                except ValueError:
+                    trace.append({"thought": "", "observation": "Your last output was not valid JSON. Output one JSON object.", "key": "badjson"})
+                    logger.log("react_step", step=steps, bad_output=True)
+                    continue
+                if not isinstance(step, dict):
+                    trace.append({"thought": "", "observation": "Output one JSON object.", "key": "badjson"})
+                    continue
             thought = str(step.get("thought", ""))[:200]
             if "final" in step and not step.get("action"):
                 logger.log("react_step", step=steps, thought=logger.redact(thought), final=True)
                 self.state.react_trace = []
                 return self._guard(str(step["final"]))
             action, args = step.get("action"), step.get("args") or {}
+            if not isinstance(args, dict):
+                args = {}
+            args = self._complete_args(action, args, item)
             key = json.dumps([action, args], sort_keys=True)
             if tried.get(key, 0) >= 1 and any(t.get("key") == key and not t.get("ok") for t in trace):
                 obs = {"ok": False, "error": {"code": "repeated_call",
@@ -376,6 +395,39 @@ class ServiceMate:
         if last_err:
             return "I couldn't complete that: " + self._error_text(last_err) + " Nothing has been changed."
         return "I couldn't complete that request in a reliable way, so nothing has been changed. Could you rephrase or give more details?"
+
+    def _seed_step(self, item):
+        s, intent = item["slots"], item["intent"]
+        if intent == "book_car" and s.get("car_id") and s.get("pickup_date") and s.get("return_date"):
+            return {"thought": "car and dates known: validate the booking (dry run)", "action": "create_reservation",
+                    "args": {"car_id": s["car_id"], "pickup_date": s["pickup_date"], "return_date": s["return_date"]}}
+        if intent == "book_car" and s.get("location") and s.get("pickup_date") and s.get("return_date"):
+            return {"thought": "find matching cars", "action": "search_cars",
+                    "args": {k: s[k] for k in ("location", "pickup_date", "return_date", "car_class", "transmission", "min_seats") if k in s}}
+        if intent == "cancel_booking" and s.get("reservation_id"):
+            return {"thought": "validate the cancellation (dry run)", "action": "cancel_reservation", "args": {"reservation_id": s["reservation_id"]}}
+        if intent == "modify_booking" and s.get("reservation_id") and (s.get("pickup_date") or s.get("return_date")):
+            return {"thought": "validate the change (dry run)", "action": "modify_reservation",
+                    "args": {k: s[k] for k in ("reservation_id", "pickup_date", "return_date") if k in s}}
+        return None
+
+    def _complete_args(self, action, args, item):
+        """Fill arguments the planner left out but the task state already knows (code, not LLM)."""
+        s = item["slots"]
+        if action in ("search_cars", "create_reservation", "get_quote", "modify_reservation"):
+            for k in ("pickup_date", "return_date"):
+                if not args.get(k) and s.get(k):
+                    args[k] = s[k]
+        if action == "search_cars" and not args.get("location"):
+            loc = s.get("location")
+            if not loc and s.get("car_id"):
+                r = self.conn.execute("SELECT location_id FROM cars WHERE car_id=?", (str(s["car_id"]).upper(),)).fetchone()
+                loc = r["location_id"] if r else None
+            if loc:
+                args["location"] = loc
+        if action in ("cancel_reservation", "get_reservation", "modify_reservation") and not args.get("reservation_id") and s.get("reservation_id"):
+            args["reservation_id"] = s["reservation_id"]
+        return args
 
     def _react_prompt(self, item, trace) -> list[dict]:
         instr = (ROOT / "prompts" / "react_instructions.txt").read_text().strip().replace("{tools}", compact_tool_specs())
@@ -584,7 +636,8 @@ class ServiceMate:
         if self.state.task:
             bits.append(f"open task: {self.state.task['intent']} {json.dumps(self.state.task.get('slots', {}))}")
         if self.state.last_results.get("cars"):
-            bits.append(f"cars shown: {', '.join(self.state.last_results['cars'][:6])}")
+            bits.append(f"cars shown: {', '.join(self.state.last_results['cars'][:6])} for "
+                        f"{self.state.last_results.get('pickup_date')} to {self.state.last_results.get('return_date')}")
         return " | ".join(bits)
 
     def _llm_reply(self, facts: str, instruction: str) -> str:

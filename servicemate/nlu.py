@@ -13,6 +13,7 @@ Every check outcome is logged as an `nlu_check` event so recovery rates can be r
 """
 from __future__ import annotations
 
+import json
 import re
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -119,7 +120,10 @@ class NLU:
             except ValueError:
                 raw, errs = None, ["output is not valid JSON"]
             else:
-                raw, errs, repaired = self.check_and_repair(raw, text, session_date, context)
+                try:
+                    raw, errs, repaired = self.check_and_repair(raw, text, session_date, context)
+                except Exception as e:      # any malformed structure -> treat as invalid output, re-ask
+                    raw, errs, repaired = None, [f"malformed output ({type(e).__name__})"], False
             if raw is not None and not errs:
                 result = raw
                 logger.log("nlu_check", mode=self.mode, ok=True, attempts=attempt + 1, errors=errors_hist,
@@ -154,6 +158,9 @@ class NLU:
         for it in intents:
             if isinstance(it, str):
                 it, repaired = {"intent": it, "slots": {}}, True
+            if not isinstance(it, dict):
+                errs.append(f"each intent must be an object, got {json.dumps(it)[:40]}")
+                continue
             name = str(it.get("intent", "")).strip().lower()
             if name not in INTENTS:
                 errs.append(f"unknown intent {name!r}")
@@ -186,10 +193,12 @@ class NLU:
             has_date_words = bool(dateres.hints(text, session_date)["dates"]) or re.search(
                 r"\d|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|today|tomorrow|day|week|weekend|monday|tuesday|"
                 r"wednesday|thursday|friday|saturday|sunday", text.lower()) or re.search(r"\d{4}-\d{2}-\d{2}", context)
-            if not has_date_words:
-                for dk in ("pickup_date", "return_date", "duration_days"):
-                    if dk in s2:
-                        s2.pop(dk); repaired = True
+            hint_dates = {x["date"] for x in dateres.hints(text, session_date)["dates"]}
+            for dk in ("pickup_date", "return_date"):
+                if dk in s2 and s2[dk] not in hint_dates and s2[dk] not in context and (hint_dates or not has_date_words):
+                    s2.pop(dk); repaired = True       # a date nobody said
+            if not has_date_words and "duration_days" in s2:
+                s2.pop("duration_days"); repaired = True
             # ---- intent/slot consistency: a policy topic means a policy question
             if "policy_topic" in s2 and name != "policy_question":
                 name, s2, repaired = "policy_question", {"policy_topic": s2["policy_topic"]}, True
