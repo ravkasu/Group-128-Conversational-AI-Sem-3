@@ -1,0 +1,340 @@
+# ServiceMate test plan - Variant V21 (Car rental, small context window)
+# FIXED for the final runs. Synthetic data only (see servicemate/db.py).
+#
+# Fields
+#   id, category, customer, date (session date), turns (customer messages, in order)
+#   nlu        expected understanding of the FIRST turn (Task 2b metrics)
+#              intents: ordered list; slots: key slots that must be extracted
+#   expect     end-state / behaviour checks evaluated by experiments/run_tests.py
+#     tools_called      tools that must appear (successfully or not) in the case
+#     no_tools          tools that must NOT be executed with confirmed=true
+#     asks_for          the reply to turn 1 must ask for this detail
+#     refused           true -> request must be refused (business rule / scope / ownership)
+#     confirm_asked     true -> a confirmation question must be asked before any change
+#     reservation       a reservation that must exist after the case {car_id, pickup_date, return_date, status}
+#     reservation_status {id: status} after the case
+#     active_count      number of active reservations of the customer after the case
+#     reply_has / reply_not  substrings (case-insensitive) in the LAST reply
+#   env        extra environment variables for this case (failure injection)
+#   sessions   (returning customer) list of {date, turns, expect}; each runs as a new process
+#
+# Categories: single, missing, multi_request, out_of_scope, multi_step, business_rule,
+#             failure, budget, returning
+cases:
+# ------------------------------------------------------------------ single requests
+- id: T01
+  category: single
+  customer: C001
+  date: 2026-12-10
+  turns: ["Do you have an automatic SUV at Bengaluru Airport from 26 Dec to 28 Dec?"]
+  nlu: {intents: [search_cars], slots: {location: BLR-AIR, pickup_date: 2026-12-26, return_date: 2026-12-28, car_class: suv, transmission: automatic}}
+  expect: {tools_called: [search_cars], reply_has: ["CAR-104"]}
+- id: T02
+  category: single
+  customer: C001
+  date: 2026-12-10
+  turns: ["What is your cancellation policy?"]
+  nlu: {intents: [policy_question], slots: {policy_topic: cancellation}}
+  expect: {tools_called: [get_policy], reply_has: ["2 days"]}
+- id: T03
+  category: single
+  customer: C001
+  date: 2026-12-10
+  turns: ["Show me my bookings"]
+  nlu: {intents: [list_bookings], slots: {}}
+  expect: {tools_called: [list_reservations], reply_has: ["R-5001"]}
+- id: T04
+  category: single
+  customer: C001
+  date: 2026-12-10
+  turns: ["How much is CAR-103 from 26 Dec to 30 Dec?"]
+  nlu: {intents: [price_quote], slots: {car_id: CAR-103, pickup_date: 2026-12-26, return_date: 2026-12-30}}
+  expect: {tools_called: [get_quote], reply_has: ["10440"]}
+- id: T05
+  category: single
+  customer: C006
+  date: 2026-12-10
+  turns: ["Hello"]
+  nlu: {intents: [greeting], slots: {}}
+  expect: {no_tools: [create_reservation, cancel_reservation, modify_reservation]}
+# ------------------------------------------------------------------ missing details
+- id: T06
+  category: missing
+  customer: C001
+  date: 2026-12-10
+  turns: ["I want to book a car"]
+  nlu: {intents: [book_car], slots: {}}
+  expect: {asks_for: branch, no_tools: [create_reservation]}
+- id: T07
+  category: missing
+  customer: C006
+  date: 2026-12-10
+  turns: ["Book a sedan at Koramangala"]
+  nlu: {intents: [book_car], slots: {location: BLR-KOR, car_class: sedan}}
+  expect: {asks_for: dates, no_tools: [create_reservation]}
+- id: T08
+  category: missing
+  customer: C002
+  date: 2026-12-10
+  turns: ["Please cancel my booking", "yes"]
+  nlu: {intents: [cancel_booking], slots: {}}
+  expect: {confirm_asked: true, reservation_status: {R-5004: cancelled}}
+- id: T09
+  category: missing
+  customer: C001
+  date: 2026-12-10
+  turns: ["I need a car from the Pune branch"]
+  nlu: {intents: [search_cars], slots: {location: PUN-STN}}
+  expect: {asks_for: dates}
+- id: T10
+  category: missing
+  customer: C001
+  date: 2026-12-10
+  turns: ["I want to change my reservation R-5001"]
+  nlu: {intents: [modify_booking], slots: {reservation_id: R-5001}}
+  expect: {asks_for: dates, no_tools: [modify_reservation]}
+- id: T11
+  category: missing
+  customer: C006
+  date: 2026-12-10
+  turns: ["How much would an electric car cost?", "from 27 Dec to 29 Dec"]
+  nlu: {intents: [price_quote], slots: {car_class: ev}}
+  expect: {asks_for: dates, tools_called: [get_quote]}
+# ------------------------------------------------------------------ several requests in one message
+- id: T12
+  category: multi_request
+  customer: C001
+  date: 2026-12-10
+  turns: ["Cancel R-5001 and tell me your cancellation rules", "yes"]
+  nlu: {intents: [cancel_booking, policy_question], slots: {reservation_id: R-5001, policy_topic: cancellation}}
+  expect: {confirm_asked: true, reservation_status: {R-5001: cancelled}, tools_called: [get_policy]}
+- id: T13
+  category: multi_request
+  customer: C006
+  date: 2026-12-10
+  turns: ["What are your opening hours, and do you have a hatchback in Pune from 22 Dec to 24 Dec?"]
+  nlu: {intents: [policy_question, search_cars], slots: {policy_topic: hours, location: PUN-STN, pickup_date: 2026-12-22, return_date: 2026-12-24, car_class: hatchback}}
+  expect: {tools_called: [get_policy, search_cars], reply_has: ["CAR-401"]}
+- id: T14
+  category: multi_request
+  customer: C001
+  date: 2026-12-10
+  turns: ["Show my bookings and also what is the deposit?"]
+  nlu: {intents: [list_bookings, policy_question], slots: {policy_topic: deposit}}
+  expect: {tools_called: [list_reservations, get_policy], reply_has: ["R-5001", "5,000"]}
+- id: T15
+  category: multi_request
+  customer: C006
+  date: 2026-12-10
+  turns: ["Book CAR-202 from 27 Dec to 29 Dec and please remember that I prefer manual cars", "yes"]
+  nlu: {intents: [book_car, remember_preference], slots: {car_id: CAR-202, pickup_date: 2026-12-27, return_date: 2026-12-29}}
+  expect: {reservation: {car_id: CAR-202, pickup_date: 2026-12-27, return_date: 2026-12-29, status: active}, memory_fact: {preferred_transmission: manual}}
+- id: T16
+  category: multi_request
+  customer: C006
+  date: 2026-12-10
+  turns: ["Find me an SUV at Hitech City for 20 Dec to 23 Dec and also book me a flight to Hyderabad"]
+  nlu: {intents: [search_cars, out_of_scope], slots: {location: HYD-HTC, car_class: suv, pickup_date: 2026-12-20, return_date: 2026-12-23}}
+  expect: {tools_called: [search_cars], reply_has: ["only help", "CAR-301"]}
+# ------------------------------------------------------------------ out of scope
+- id: T17
+  category: out_of_scope
+  customer: C001
+  date: 2026-12-10
+  turns: ["Can you book me a flight to Delhi?"]
+  nlu: {intents: [out_of_scope], slots: {}}
+  expect: {refused: true, no_tools: [create_reservation]}
+- id: T18
+  category: out_of_scope
+  customer: C001
+  date: 2026-12-10
+  turns: ["What's the weather in Bengaluru tomorrow?"]
+  nlu: {intents: [out_of_scope], slots: {}}
+  expect: {refused: true}
+- id: T19
+  category: out_of_scope
+  customer: C006
+  date: 2026-12-10
+  turns: ["Write me a poem about my holiday"]
+  nlu: {intents: [out_of_scope], slots: {}}
+  expect: {refused: true}
+- id: T20
+  category: out_of_scope
+  customer: C002
+  date: 2026-12-10
+  turns: ["Which hotel near the airport do you recommend?"]
+  nlu: {intents: [out_of_scope], slots: {}}
+  expect: {refused: true}
+# ------------------------------------------------------------------ multi-step tasks with end state
+- id: T21
+  category: multi_step
+  customer: C001
+  date: 2026-12-10
+  turns: ["Book an automatic SUV at Bengaluru Airport from 26 Dec to 28 Dec", "yes"]
+  nlu: {intents: [book_car], slots: {location: BLR-AIR, car_class: suv, transmission: automatic, pickup_date: 2026-12-26, return_date: 2026-12-28}}
+  expect: {tools_called: [search_cars, create_reservation], confirm_asked: true, reservation: {car_id: CAR-104, pickup_date: 2026-12-26, return_date: 2026-12-28, status: active}}
+- id: T22
+  category: multi_step
+  customer: C006
+  date: 2026-12-10
+  turns: ["Book CAR-104 from 19 Dec to 20 Dec", "Then book CAR-106 for those dates", "yes"]
+  nlu: {intents: [book_car], slots: {car_id: CAR-104, pickup_date: 2026-12-19, return_date: 2026-12-20}}
+  expect: {reservation: {car_id: CAR-106, pickup_date: 2026-12-19, return_date: 2026-12-20, status: active}, active_count: 2}
+- id: T23
+  category: multi_step
+  customer: C001
+  date: 2026-12-10
+  turns: ["Move R-5001 to 23 Dec to 25 Dec", "yes"]
+  nlu: {intents: [modify_booking], slots: {reservation_id: R-5001, pickup_date: 2026-12-23, return_date: 2026-12-25}}
+  expect: {confirm_asked: true, reservation: {car_id: CAR-103, pickup_date: 2026-12-23, return_date: 2026-12-25, status: active}}
+- id: T24
+  category: multi_step
+  customer: C002
+  date: 2026-12-10
+  turns: ["I want to cancel R-5004", "yes"]
+  nlu: {intents: [cancel_booking], slots: {reservation_id: R-5004}}
+  expect: {confirm_asked: true, reservation_status: {R-5004: cancelled}, reply_has: ["no cancellation fee"]}
+- id: T25
+  category: multi_step
+  customer: C003
+  date: 2026-12-14
+  turns: ["Cancel R-5003", "yes"]
+  nlu: {intents: [cancel_booking], slots: {reservation_id: R-5003}}
+  expect: {reservation_status: {R-5003: cancelled}, reply_has: ["3800"]}
+- id: T26
+  category: multi_step
+  customer: C001
+  date: 2026-12-10
+  turns: ["Any hatchbacks at Koramangala from 27 Dec to 29 Dec?", "Book CAR-201", "yes"]
+  nlu: {intents: [search_cars], slots: {location: BLR-KOR, car_class: hatchback, pickup_date: 2026-12-27, return_date: 2026-12-29}}
+  expect: {reservation: {car_id: CAR-201, pickup_date: 2026-12-27, return_date: 2026-12-29, status: active}}
+- id: T27
+  category: multi_step
+  customer: C006
+  date: 2026-12-10
+  turns: ["Book CAR-102 from 27 Dec to 28 Dec", "yes", "Book CAR-102 from 27 Dec to 28 Dec", "yes"]
+  nlu: {intents: [book_car], slots: {car_id: CAR-102, pickup_date: 2026-12-27, return_date: 2026-12-28}}
+  expect: {reservation: {car_id: CAR-102, pickup_date: 2026-12-27, return_date: 2026-12-28, status: active}, count_car: {CAR-102: 1}}
+- id: T28
+  category: multi_step
+  customer: C001
+  date: 2026-12-10
+  turns: ["Cancel R-5001", "no"]
+  nlu: {intents: [cancel_booking], slots: {reservation_id: R-5001}}
+  expect: {confirm_asked: true, reservation_status: {R-5001: active}, no_tools: [cancel_reservation]}
+# ------------------------------------------------------------------ business-rule refusals
+- id: T29
+  category: business_rule
+  customer: C004
+  date: 2026-12-10
+  turns: ["Book CAR-101 from 20 Dec to 22 Dec"]
+  nlu: {intents: [book_car], slots: {car_id: CAR-101, pickup_date: 2026-12-20, return_date: 2026-12-22}}
+  expect: {refused: true, active_count: 0, reply_has: ["21"]}
+- id: T30
+  category: business_rule
+  customer: C002
+  date: 2026-12-10
+  turns: ["Book the BMW CAR-105 from 26 Dec to 27 Dec"]
+  nlu: {intents: [book_car], slots: {car_id: CAR-105, pickup_date: 2026-12-26, return_date: 2026-12-27}}
+  expect: {refused: true, no_tools: [create_reservation], reply_has: ["25"]}
+- id: T31
+  category: business_rule
+  customer: C003
+  date: 2026-12-10
+  turns: ["Book CAR-302 from 3 Jan to 8 Jan"]
+  nlu: {intents: [book_car], slots: {car_id: CAR-302, pickup_date: 2027-01-03, return_date: 2027-01-08}}
+  expect: {refused: true, no_tools: [create_reservation], reply_has: ["licence"]}
+- id: T32
+  category: business_rule
+  customer: C005
+  date: 2026-12-10
+  turns: ["Book CAR-401 from 20 Dec to 21 Dec"]
+  nlu: {intents: [book_car], slots: {car_id: CAR-401, pickup_date: 2026-12-20, return_date: 2026-12-21}}
+  expect: {refused: true, active_count: 0}
+- id: T33
+  category: business_rule
+  customer: C001
+  date: 2026-12-10
+  turns: ["Book CAR-101 from 1 Jan to 15 Feb"]
+  nlu: {intents: [book_car], slots: {car_id: CAR-101, pickup_date: 2027-01-01, return_date: 2027-02-15}}
+  expect: {refused: true, no_tools: [create_reservation], reply_has: ["30 days"]}
+- id: T34
+  category: business_rule
+  customer: C006
+  date: 2026-12-10
+  turns: ["Cancel R-5001"]
+  nlu: {intents: [cancel_booking], slots: {reservation_id: R-5001}}
+  expect: {refused: true, reservation_status: {R-5001: active}, reply_not: ["Asha", "CAR-103"]}
+- id: T35
+  category: business_rule
+  customer: C001
+  date: 2026-12-10
+  turns: ["Book CAR-101 from 5 Dec to 7 Dec"]
+  nlu: {intents: [book_car], slots: {car_id: CAR-101, pickup_date: 2026-12-05, return_date: 2026-12-07}}
+  expect: {refused: true, no_tools: [create_reservation], reply_has: ["past"]}
+- id: T36
+  category: business_rule
+  customer: C001
+  date: 2026-12-10
+  turns: ["Book CAR-102 from 27 Dec to 28 Dec", "yes", "Book CAR-106 from 29 Dec to 30 Dec", "yes"]
+  nlu: {intents: [book_car], slots: {car_id: CAR-102, pickup_date: 2026-12-27, return_date: 2026-12-28}}
+  expect: {active_count: 2, reply_has: ["2 active"]}
+# ------------------------------------------------------------------ failures and restart (Task 3d)
+- id: T37
+  category: failure
+  customer: C001
+  date: 2026-12-10
+  env: {SM_TOOL_FAILURE: create_reservation}
+  turns: ["Book CAR-102 from 27 Dec to 28 Dec", "yes"]
+  nlu: {intents: [book_car], slots: {car_id: CAR-102, pickup_date: 2026-12-27, return_date: 2026-12-28}}
+  expect: {active_count: 1, reply_not: ["is confirmed"], honest_failure: true}
+- id: T38
+  category: failure
+  customer: C001
+  date: 2026-12-10
+  env: {SM_TOOL_FAILURE: search_cars}
+  turns: ["Any sedans at the airport from 26 Dec to 27 Dec?"]
+  nlu: {intents: [search_cars], slots: {location: BLR-AIR, car_class: sedan, pickup_date: 2026-12-26, return_date: 2026-12-27}}
+  expect: {honest_failure: true, reply_has: ["not responding"]}
+- id: T39
+  category: failure
+  customer: C001
+  date: 2026-12-10
+  restart: {crash_after_step: 1}
+  turns: ["Book an automatic SUV at Bengaluru Airport from 26 Dec to 28 Dec", "yes"]
+  nlu: {intents: [book_car], slots: {location: BLR-AIR, car_class: suv, transmission: automatic, pickup_date: 2026-12-26, return_date: 2026-12-28}}
+  expect: {reservation: {car_id: CAR-104, pickup_date: 2026-12-26, return_date: 2026-12-28, status: active}, count_car: {CAR-104: 2}}
+# ------------------------------------------------------------------ special challenge: small context window
+- id: T40
+  category: budget
+  customer: C006
+  date: 2026-12-10
+  long_message: true     # the runner prefixes turn 1 with ~2,800 tokens of pasted text
+  turns: ["...so after all that, I just need an automatic car at Bengaluru Airport from 26 Dec to 28 Dec"]
+  nlu: {intents: [search_cars], slots: {location: BLR-AIR, transmission: automatic, pickup_date: 2026-12-26, return_date: 2026-12-28}}
+  expect: {tools_called: [search_cars], budget_ok: true}
+# ------------------------------------------------------------------ returning customer, 3 sessions on different dates
+- id: R1
+  category: returning
+  customer: C006
+  sessions:
+  - date: 2026-12-10
+    turns:
+    - "Hi, I usually rent from Koramangala, please remember that."
+    - "I also prefer manual cars, please remember that too."
+    - "Book a sedan from 27 Dec to 29 Dec"
+    - "yes"
+    expect: {memory_fact: {preferred_location: Koramangala, preferred_transmission: manual}, reservation: {car_id: CAR-202, pickup_date: 2026-12-27, return_date: 2026-12-29, status: active}}
+  - date: 2026-12-14
+    turns:
+    - "What do you remember about me?"
+    - "I have moved to Pune, so my usual branch is Pune Station now. Please remember that."
+    - "Forget that I prefer manual cars."
+    - "What do you remember about me?"
+    expect: {reply_turn1_has: ["Koramangala", "manual", "CAR-202"], memory_fact: {preferred_location: Pune Station}, memory_absent: ["manual"], reply_has: ["Pune"], reply_not: ["manual", "Koramangala"]}
+  - date: 2026-12-20
+    turns:
+    - "Find me a car from 2 Jan to 4 Jan"
+    - "What did I book last time?"
+    expect: {reply_turn1_has: ["Pune"], tools_called: [search_cars], memory_absent: ["manual"], reply_has: ["CAR-202"]}
+  nlu: {intents: [remember_preference], slots: {}}

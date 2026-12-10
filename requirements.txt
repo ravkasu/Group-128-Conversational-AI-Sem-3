@@ -1,0 +1,6 @@
+requests>=2.31
+PyYAML>=6.0
+matplotlib>=3.7
+pytest>=7.4
+# optional: more exact token estimates for budgeting (falls back to a calibrated heuristic)
+# tiktoken>=0.7

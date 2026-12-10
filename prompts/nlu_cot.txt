@@ -1,0 +1,1 @@
+First think step by step in a field "reasoning" (max 40 words): list each separate request, the details given, and resolve dates. Then fill the other fields. Output ONLY the JSON object, with "reasoning" as its first key.

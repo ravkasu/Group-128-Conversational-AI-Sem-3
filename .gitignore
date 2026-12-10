@@ -1,0 +1,10 @@
+.env
+__pycache__/
+*.pyc
+.pytest_cache/
+data/*.db
+state/
+runs/
+*.tmp
+.DS_Store
+# NOTE: logs/servicemate.jsonl from the FINAL runs must be committed (unedited).

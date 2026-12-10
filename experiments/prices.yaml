@@ -1,0 +1,12 @@
+# USD per 1M tokens. Local Ollama models cost nothing per token; for the monthly estimate we
+# price the measured tokens at the rate of a comparable HOSTED model. Re-check the provider
+# page before submitting and update these numbers + the 'checked' date.
+checked: 2026-12-10
+source: "groq.com/pricing (self-serve rates; Llama 3.1 8B moved to enterprise pricing Aug-2026)"
+usd_to_inr: 84.0
+models:
+  small_hosted:     {label: "gpt-oss-20b (Groq)",  input: 0.075, output: 0.30}
+  large_hosted:     {label: "gpt-oss-120b (Groq)", input: 0.15,  output: 0.60}
+# map the model names you ran to a price row
+map:
+  default: small_hosted

@@ -1,0 +1,1 @@
+Summarise the conversation below for later turns in at most 60 words. Keep: customer goals, given details (dates, locations, car, reservation IDs), decisions, open questions. Drop greetings and chit-chat. Plain text.

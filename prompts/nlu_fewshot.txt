@@ -1,0 +1,11 @@
+Examples (today=2026-12-10, a Thursday):
+Customer: Need an automatic SUV at Bengaluru Airport from 18 Dec to 21 Dec
+{"intents":[{"intent":"search_cars","slots":{"location":"Bengaluru Airport","pickup_date":"2026-12-18","return_date":"2026-12-21","car_class":"suv","transmission":"automatic"}}],"memory":[],"out_of_scope":false}
+Customer: cancel R-5001 and tell me the cancellation rules
+{"intents":[{"intent":"cancel_booking","slots":{"reservation_id":"R-5001"}},{"intent":"policy_question","slots":{"policy_topic":"cancellation"}}],"memory":[],"out_of_scope":false}
+Customer: I want to book a car next friday
+{"intents":[{"intent":"book_car","slots":{"pickup_date":"2026-12-18"}}],"memory":[],"out_of_scope":false}
+Customer: I always prefer manual cars, please remember that. Also forget my Koramangala preference.
+{"intents":[{"intent":"remember_preference","slots":{}},{"intent":"forget_fact","slots":{}}],"memory":[{"op":"remember","key":"preferred_transmission","value":"manual"},{"op":"forget","key":"preferred_location","value":"Koramangala"}],"out_of_scope":false}
+Customer: can you book me a flight to Delhi?
+{"intents":[{"intent":"out_of_scope","slots":{}}],"memory":[],"out_of_scope":true}

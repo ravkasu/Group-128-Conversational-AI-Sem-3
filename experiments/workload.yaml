@@ -1,0 +1,7 @@
+# Assumed daily workload for the monthly cost estimate (Task 5c). Justify in the report.
+# A mid-size rental desk: ~25 branches-worth of traffic across 4 cities.
+conversations_per_day: 1200      # ~1.5% of 80k registered customers contact the desk daily
+days_per_month: 30
+# conversation length is MEASURED from the log (avg LLM tokens per test conversation);
+# the multiplier lets you scale if real chats are longer than test cases.
+conversation_length_multiplier: 1.5
