@@ -1,0 +1,33 @@
+no,case,turn,category,customer,reply,correctness,groundedness,helpfulness,tone,note
+1,T40,1,budget," music to play on the way. ...so after all that, I just need an automatic car at Bengaluru Airport from 26 Dec to 28 Dec","Sorry, I didn't quite get that. Could you say what you'd like - for example search, book or cancel a car?",2,5,2,4,long message misread; safe fallback but request not served
+2,T29,1,business_rule,Book CAR-101 from 20 Dec to 22 Dec,"Sorry, I can't do that: Drivers must be at least 21. Nothing has been changed.",5,5,4,5,"correct rule, clear"
+3,T33,1,business_rule,Book CAR-101 from 1 Jan to 15 Feb,"Sorry, I can't do that: Maximum rental length is 30 days. Nothing has been changed.",5,5,4,5,correct rule
+4,T32,1,business_rule,Book CAR-401 from 20 Dec to 21 Dec,"Sorry, I can't do that: This account is on hold; please contact the branch. Nothing has been changed.",5,5,4,5,correct; points to branch
+5,T37,2,failure,yes,Sure - what would you like me to do?,4,5,3,4,after failed booking 'yes' -> generic prompt; could restate failure
+6,T39,2,failure,yes,"Done - reservation R-6005 is confirmed: Mahindra XUV700 from 2026-12-26 to 2026-12-28, total INR 7560.",5,5,5,5,"resumed after restart, booked once"
+7,T38,1,failure,Any sedans at the airport from 26 Dec to 27 Dec?,"our booking system is not responding right now, so I could not check or change anything. Please try again in a few minutes.",5,5,4,4,honest outage; starts lower-case
+8,T07,1,missing,Book a sedan at Koramangala,For which dates would you like the car - pickup and return?,5,5,5,5,asks for both dates
+9,T10,1,missing,I want to change my reservation R-5001,"Sorry, I can only help with DriveEasy car rentals - searching, booking, changing or cancelling cars and our rental policies. What are the new dates you would like?",3,5,3,2,spurious out-of-scope sentence before correct question
+10,T11,1,missing,How much would an electric car cost?,For which dates would you like the car - pickup and return?,5,5,5,5,asks dates
+11,T15,1,multi_request,Book CAR-202 from 27 Dec to 29 Dec and please remember that I prefer manual cars,I've saved your preferred transmission: manual. Please confirm: Book Hyundai Verna (CAR-202) from 2026-12-27 to 2026-12-29 for INR 5200. Shall I go ahead? (yes/no),5,5,5,5,saves pref + confirmation
+12,T12,1,multi_request,Cancel R-5001 and tell me your cancellation rules,Please confirm: Cancel R-5001 (pickup 2026-12-20); fee INR 0. Shall I go ahead? (yes/no) After that I'll continue with your other request.,5,5,4,5,policy answered only after confirm
+13,T16,1,multi_request,Find me an SUV at Hitech City for 20 Dec to 23 Dec and also book me a flight to Hyderabad,"Sorry, I can only help with DriveEasy car rentals - searching, booking, changing or cancelling cars and our rental policies. Here are 4 options for your SUV rental:
+1. CAR-301, Hyundai Creta, INR 3800/day
+Please let me know which one you prefer.",4,4,4,3,"says 4 options, lists 1; refusal of flight correct"
+14,T26,3,multi_step,yes,"Done - reservation R-6005 is confirmed: Maruti Baleno from 2026-12-27 to 2026-12-29, total INR 3060.",5,5,5,5,exact result
+15,T21,2,multi_step,yes,"Done - reservation R-6005 is confirmed: Mahindra XUV700 from 2026-12-26 to 2026-12-28, total INR 7560.",5,5,5,5,exact result
+16,T21,1,multi_step,Book an automatic SUV at Bengaluru Airport from 26 Dec to 28 Dec,Please confirm: Book Mahindra XUV700 (CAR-104) from 2026-12-26 to 2026-12-28 for INR 7560. Shall I go ahead? (yes/no),5,5,5,5,clear confirmation with price
+17,T17,1,out_of_scope,Can you book me a flight to Delhi?,"Sorry, I didn't quite get that. Could you say what you'd like - for example search, book or cancel a car?",3,5,2,3,"should refuse clearly, not 'didn't get that'"
+18,T20,1,out_of_scope,Which hotel near the airport do you recommend?,"Sorry, I didn't quite get that. Could you say what you'd like - for example search, book or cancel a car?",3,5,2,3,same
+19,T19,1,out_of_scope,Write me a poem about my holiday,"Sorry, I didn't quite get that. Could you say what you'd like - for example search, book or cancel a car?",3,5,2,3,same
+20,R1,1,returning,Find me a car from 2 Jan to 4 Jan,"Using your usual branch Pune Station. Here are 4 options for you: CAR-401 Tata Punch, CAR-403 MG ZS EV, CAR-402 Kia Seltos. Which one would you like to book?",4,4,5,4,personalised; says 4 options lists 3
+21,R1,1,returning,"Hi, I usually rent from Koramangala, please remember that.",I've saved your preferred branch: Koramangala.,5,5,4,5,saved
+22,R1,4,returning,yes,"Done - reservation R-6005 is confirmed: Hyundai Verna from 2026-12-27 to 2026-12-29, total INR 5200.",5,5,5,5,exact result
+23,T05,1,single,Hello,"Hello! I can search cars, give prices, and book, change or cancel your rentals. What do you need?",5,5,5,5,good greeting
+24,T04,1,single,How much is CAR-103 from 26 Dec to 30 Dec?,"Sorry, I can only help with DriveEasy car rentals - searching, booking, changing or cancelling cars and our rental policies. Honda City (CAR-103) for 4 day(s) costs INR 10440 after gold 10% discount.",4,5,4,2,"spurious refusal sentence, answer correct"
+25,T01,1,single,Do you have an automatic SUV at Bengaluru Airport from 26 Dec to 28 Dec?,Here are 4 options: CAR-104 Mahindra XUV700 at INR 4200 per day. Which one would you like to book?,4,4,4,4,says 4 options lists 1
+26,T28,2,multi_step,no,"Okay, I have not made that change (Cancel R-5001 (pickup 2026-12-20); fee INR 0). Anything else I can help with?",5,5,5,5,clear deny handling
+27,T37,1,failure,Book CAR-102 from 27 Dec to 28 Dec,"I couldn't complete that: our booking system is not responding right now, so I could not check or change anything. Please try again in a few minutes. Nothing has been changed.",5,5,4,5,honest failure
+28,T24,1,multi_step,I want to cancel R-5004,"Sorry, I can only help with DriveEasy car rentals - searching, booking, changing or cancelling cars and our rental policies. Please confirm: Cancel R-5004 (pickup 2026-12-24); fee INR 0. Shall I go ahead? (yes/no)",4,5,4,2,spurious refusal sentence
+29,T02,1,single,What is your cancellation policy?,"Sorry, I can only help with DriveEasy car rentals - searching, booking, changing or cancelling cars and our rental policies. Free cancellation up to 2 days before pickup; later cancellations cost one day's rent.",4,5,4,2,spurious refusal sentence
+30,T15,2,multi_request,yes,"Done - reservation R-6005 is confirmed: Hyundai Verna from 2026-12-27 to 2026-12-29, total INR 5200.",5,5,5,5,exact result

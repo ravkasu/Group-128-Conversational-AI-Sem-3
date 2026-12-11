@@ -1,0 +1,492 @@
+{
+ "summary": {
+  "tag": "qwen_stress_priority",
+  "env": {},
+  "model": "qwen2.5:3b-instruct",
+  "backend": "ollama",
+  "n_cases": 6,
+  "n_passed": 5,
+  "wall_s": 135.9,
+  "by_category": {
+   "multi_request": {
+    "n": 1,
+    "passed": 1
+   },
+   "multi_step": {
+    "n": 3,
+    "passed": 2
+   },
+   "budget": {
+    "n": 1,
+    "passed": 1
+   },
+   "returning": {
+    "n": 1,
+    "passed": 1
+   }
+  }
+ },
+ "cases": [
+  {
+   "id": "T15",
+   "category": "multi_request",
+   "customer": "C006",
+   "passed": true,
+   "checks": [
+    {
+     "check": "end_state:reservation",
+     "ok": true,
+     "detail": {
+      "car_id": "CAR-202",
+      "pickup_date": "2026-12-27",
+      "return_date": "2026-12-29",
+      "status": "active"
+     }
+    },
+    {
+     "check": "memory:preferred_transmission",
+     "ok": true,
+     "detail": "manual"
+    }
+   ],
+   "metrics": {
+    "llm_calls": 1,
+    "prompt_tokens": 791,
+    "completion_tokens": 119,
+    "llm_latency_ms": 9221.7,
+    "tool_calls": 2,
+    "tool_errors": 0,
+    "react_steps": 1,
+    "budget_cuts": 0,
+    "max_prompt_used": 887,
+    "guard_blocks": 0
+   },
+   "run_ids": [
+    "20261210T221235-270be1"
+   ],
+   "transcripts": [
+    {
+     "date": "2026-12-10",
+     "turns": [
+      "Book CAR-202 from 27 Dec to 29 Dec and please remember that I prefer manual cars",
+      "yes"
+     ],
+     "run_id": "20261210T221235-270be1",
+     "start": "Hello Nisha, I'm ServiceMate from DriveEasy Car Rentals. How can I help you?",
+     "replies": [
+      "I've saved your preferred transmission: manual. Please confirm: Book Hyundai Verna (CAR-202) from 2026-12-27 to 2026-12-29 for INR 5200. Shall I go ahead? (yes/no)",
+      "Done - reservation R-6005 is confirmed: Hyundai Verna from 2026-12-27 to 2026-12-29, total INR 5200."
+     ],
+     "crashed": false,
+     "budgets": [],
+     "wall_s": 9.36
+    }
+   ]
+  },
+  {
+   "id": "T21",
+   "category": "multi_step",
+   "customer": "C001",
+   "passed": true,
+   "checks": [
+    {
+     "check": "tool_called:search_cars",
+     "ok": true,
+     "detail": [
+      "create_reservation",
+      "search_cars"
+     ]
+    },
+    {
+     "check": "tool_called:create_reservation",
+     "ok": true,
+     "detail": [
+      "create_reservation",
+      "search_cars"
+     ]
+    },
+    {
+     "check": "confirm_asked_before_change",
+     "ok": true,
+     "detail": 1
+    },
+    {
+     "check": "end_state:reservation",
+     "ok": true,
+     "detail": {
+      "car_id": "CAR-104",
+      "pickup_date": "2026-12-26",
+      "return_date": "2026-12-28",
+      "status": "active"
+     }
+    }
+   ],
+   "metrics": {
+    "llm_calls": 2,
+    "prompt_tokens": 1503,
+    "completion_tokens": 162,
+    "llm_latency_ms": 10613.3,
+    "tool_calls": 3,
+    "tool_errors": 0,
+    "react_steps": 2,
+    "budget_cuts": 0,
+    "max_prompt_used": 882,
+    "guard_blocks": 0
+   },
+   "run_ids": [
+    "20261210T221244-796797"
+   ],
+   "transcripts": [
+    {
+     "date": "2026-12-10",
+     "turns": [
+      "Book an automatic SUV at Bengaluru Airport from 26 Dec to 28 Dec",
+      "yes"
+     ],
+     "run_id": "20261210T221244-796797",
+     "start": "Hello Asha, I'm ServiceMate from DriveEasy Car Rentals. How can I help you?",
+     "replies": [
+      "Please confirm: Book Mahindra XUV700 (CAR-104) from 2026-12-26 to 2026-12-28 for INR 7560. Shall I go ahead? (yes/no)",
+      "Done - reservation R-6005 is confirmed: Mahindra XUV700 from 2026-12-26 to 2026-12-28, total INR 7560."
+     ],
+     "crashed": false,
+     "budgets": [],
+     "wall_s": 10.76
+    }
+   ]
+  },
+  {
+   "id": "T22",
+   "category": "multi_step",
+   "customer": "C006",
+   "passed": false,
+   "checks": [
+    {
+     "check": "end_state:reservation",
+     "ok": false,
+     "detail": {
+      "car_id": "CAR-106",
+      "pickup_date": "2026-12-19",
+      "return_date": "2026-12-20",
+      "status": "active"
+     }
+    },
+    {
+     "check": "end_state:active_count",
+     "ok": true,
+     "detail": 2
+    }
+   ],
+   "metrics": {
+    "llm_calls": 5,
+    "prompt_tokens": 3695,
+    "completion_tokens": 435,
+    "llm_latency_ms": 21370.6,
+    "tool_calls": 4,
+    "tool_errors": 2,
+    "react_steps": 5,
+    "budget_cuts": 0,
+    "max_prompt_used": 894,
+    "guard_blocks": 0
+   },
+   "run_ids": [
+    "20261210T221255-329c93"
+   ],
+   "transcripts": [
+    {
+     "date": "2026-12-10",
+     "turns": [
+      "Book CAR-104 from 19 Dec to 20 Dec",
+      "Then book CAR-106 for those dates",
+      "yes"
+     ],
+     "run_id": "20261210T221255-329c93",
+     "start": "Hello Nisha, I'm ServiceMate from DriveEasy Car Rentals. How can I help you?",
+     "replies": [
+      "I couldn't complete that: Missing required argument(s): location. Nothing has been changed.",
+      "Please confirm: Book Tata Nexon EV (CAR-106) from 2026-12-10 to 2026-12-13 for INR 9000. Shall I go ahead? (yes/no)",
+      "Done - reservation R-6005 is confirmed: Tata Nexon EV from 2026-12-10 to 2026-12-13, total INR 9000."
+     ],
+     "crashed": false,
+     "budgets": [],
+     "wall_s": 21.57
+    }
+   ]
+  },
+  {
+   "id": "T26",
+   "category": "multi_step",
+   "customer": "C001",
+   "passed": true,
+   "checks": [
+    {
+     "check": "end_state:reservation",
+     "ok": true,
+     "detail": {
+      "car_id": "CAR-201",
+      "pickup_date": "2026-12-27",
+      "return_date": "2026-12-29",
+      "status": "active"
+     }
+    }
+   ],
+   "metrics": {
+    "llm_calls": 3,
+    "prompt_tokens": 1989,
+    "completion_tokens": 300,
+    "llm_latency_ms": 14931.7,
+    "tool_calls": 3,
+    "tool_errors": 0,
+    "react_steps": 1,
+    "budget_cuts": 0,
+    "max_prompt_used": 879,
+    "guard_blocks": 0
+   },
+   "run_ids": [
+    "20261210T221317-eaf9ca"
+   ],
+   "transcripts": [
+    {
+     "date": "2026-12-10",
+     "turns": [
+      "Any hatchbacks at Koramangala from 27 Dec to 29 Dec?",
+      "Book CAR-201",
+      "yes"
+     ],
+     "run_id": "20261210T221317-eaf9ca",
+     "start": "Hello Asha, I'm ServiceMate from DriveEasy Car Rentals. How can I help you?",
+     "replies": [
+      "Here are 4 options: \n1. CAR-201, Maruti Baleno, INR 1700 per day. \nPlease let me know which one you prefer.",
+      "Please confirm: Book Maruti Baleno (CAR-201) from 2026-12-27 to 2026-12-29 for INR 3060. Shall I go ahead? (yes/no)",
+      "Done - reservation R-6005 is confirmed: Maruti Baleno from 2026-12-27 to 2026-12-29, total INR 3060."
+     ],
+     "crashed": false,
+     "budgets": [],
+     "wall_s": 15.11
+    }
+   ]
+  },
+  {
+   "id": "T40",
+   "category": "budget",
+   "customer": "C006",
+   "passed": true,
+   "checks": [
+    {
+     "check": "tool_called:search_cars",
+     "ok": true,
+     "detail": [
+      "create_reservation",
+      "get_quote",
+      "search_cars"
+     ]
+    },
+    {
+     "check": "budget_respected",
+     "ok": true,
+     "detail": [
+      1087,
+      1087,
+      1087
+     ]
+    }
+   ],
+   "metrics": {
+    "llm_calls": 4,
+    "prompt_tokens": 3905,
+    "completion_tokens": 550,
+    "llm_latency_ms": 30384.8,
+    "tool_calls": 3,
+    "tool_errors": 0,
+    "react_steps": 3,
+    "budget_cuts": 6,
+    "max_prompt_used": 1087,
+    "guard_blocks": 0
+   },
+   "run_ids": [
+    "20261210T221332-dd24ed"
+   ],
+   "transcripts": [
+    {
+     "date": "2026-12-10",
+     "turns": [
+      "Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. ...so after all that, I just need an automatic car at Bengaluru Airport from 26 Dec to 28 Dec"
+     ],
+     "run_id": "20261210T221332-dd24ed",
+     "start": "Hello Nisha, I'm ServiceMate from DriveEasy Car Rentals. How can I help you?",
+     "replies": [
+      "Please confirm: Book Maruti Swift (CAR-101) from 2026-12-26 to 2026-12-28 for INR 3600. Shall I go ahead? (yes/no)"
+     ],
+     "crashed": false,
+     "budgets": [],
+     "wall_s": 30.62
+    }
+   ]
+  },
+  {
+   "id": "R1",
+   "category": "returning",
+   "customer": "C006",
+   "passed": true,
+   "checks": [
+    {
+     "check": "s1:end_state:reservation",
+     "ok": true,
+     "detail": {
+      "car_id": "CAR-202",
+      "pickup_date": "2026-12-27",
+      "return_date": "2026-12-29",
+      "status": "active"
+     }
+    },
+    {
+     "check": "s1:memory:preferred_location",
+     "ok": true,
+     "detail": "Koramangala"
+    },
+    {
+     "check": "s1:memory:preferred_transmission",
+     "ok": true,
+     "detail": "manual"
+    },
+    {
+     "check": "s2:memory:preferred_location",
+     "ok": true,
+     "detail": "Pune Station"
+    },
+    {
+     "check": "s2:forgotten_everywhere:manual",
+     "ok": true,
+     "detail": 0
+    },
+    {
+     "check": "s2:reply_has:Pune",
+     "ok": true,
+     "detail": "Saved preferences: preferred location = Pune Station. Past events: 2026-12-10 booked Hyundai Verna (CAR-202) R-6005 for "
+    },
+    {
+     "check": "s2:reply1_has:Koramangala",
+     "ok": true,
+     "detail": "Saved preferences: preferred location = Koramangala; preferred transmission = manual. Past events: 2026-12-10 booked Hyu"
+    },
+    {
+     "check": "s2:reply1_has:manual",
+     "ok": true,
+     "detail": "Saved preferences: preferred location = Koramangala; preferred transmission = manual. Past events: 2026-12-10 booked Hyu"
+    },
+    {
+     "check": "s2:reply1_has:CAR-202",
+     "ok": true,
+     "detail": "Saved preferences: preferred location = Koramangala; preferred transmission = manual. Past events: 2026-12-10 booked Hyu"
+    },
+    {
+     "check": "s2:reply_not:manual",
+     "ok": true,
+     "detail": "Saved preferences: preferred location = Pune Station. Past events: 2026-12-10 booked Hyundai Verna (CAR-202) R-6005 for "
+    },
+    {
+     "check": "s2:reply_not:Koramangala",
+     "ok": true,
+     "detail": "Saved preferences: preferred location = Pune Station. Past events: 2026-12-10 booked Hyundai Verna (CAR-202) R-6005 for "
+    },
+    {
+     "check": "s3:tool_called:search_cars",
+     "ok": true,
+     "detail": [
+      "search_cars"
+     ]
+    },
+    {
+     "check": "s3:forgotten_everywhere:manual",
+     "ok": true,
+     "detail": 0
+    },
+    {
+     "check": "s3:reply_has:CAR-202",
+     "ok": true,
+     "detail": "Sorry, I can only help with DriveEasy car rentals - searching, booking, changing or cancelling cars and our rental polic"
+    },
+    {
+     "check": "s3:reply1_has:Pune",
+     "ok": true,
+     "detail": "Using your usual branch Pune Station. Here are 4 options for you: CAR-401 Tata Punch, CAR-403 MG ZS EV, CAR-402 Kia Selt"
+    }
+   ],
+   "metrics": {
+    "llm_calls": 12,
+    "prompt_tokens": 8077,
+    "completion_tokens": 943,
+    "llm_latency_ms": 47009.8,
+    "tool_calls": 4,
+    "tool_errors": 0,
+    "react_steps": 2,
+    "budget_cuts": 0,
+    "max_prompt_used": 933,
+    "guard_blocks": 0
+   },
+   "run_ids": [
+    "20261210T221403-29171d",
+    "20261210T221424-345a17",
+    "20261210T221434-bf259f"
+   ],
+   "transcripts": [
+    {
+     "date": "2026-12-10",
+     "turns": [
+      "Hi, I usually rent from Koramangala, please remember that.",
+      "I also prefer manual cars, please remember that too.",
+      "Book a sedan from 27 Dec to 29 Dec",
+      "yes"
+     ],
+     "run_id": "20261210T221403-29171d",
+     "start": "Hello Nisha, I'm ServiceMate from DriveEasy Car Rentals. How can I help you?",
+     "replies": [
+      "I've saved your preferred branch: Koramangala.",
+      "I've saved your preferred transmission: manual. I've already have your preferred transmission: manual.",
+      "Using your usual branch Koramangala and manual (preferred transmission). Please confirm: Book Hyundai Verna (CAR-202) from 2026-12-27 to 2026-12-29 for INR 5200. Shall I go ahead? (yes/no)",
+      "Done - reservation R-6005 is confirmed: Hyundai Verna from 2026-12-27 to 2026-12-29, total INR 5200."
+     ],
+     "crashed": false,
+     "budgets": [],
+     "wall_s": 21.21
+    },
+    {
+     "date": "2026-12-14",
+     "turns": [
+      "What do you remember about me?",
+      "I have moved to Pune, so my usual branch is Pune Station now. Please remember that.",
+      "Forget that I prefer manual cars.",
+      "What do you remember about me?"
+     ],
+     "run_id": "20261210T221424-345a17",
+     "start": "Hello Nisha, welcome back to DriveEasy. How can I help you today?",
+     "replies": [
+      "Saved preferences: preferred location = Koramangala; preferred transmission = manual. Past events: 2026-12-10 booked Hyundai Verna (CAR-202) R-6005 for 2026-12-27 to 2026-12-29. I also keep short notes of 1 earlier conversation(s). Say 'forget ...' to remove any of these.",
+      "I've updated your preferred branch: Pune Station.",
+      "Done - I've forgotten your preferred transmission everywhere I had stored it. I didn't have that saved, so there is nothing to forget.",
+      "Saved preferences: preferred location = Pune Station. Past events: 2026-12-10 booked Hyundai Verna (CAR-202) R-6005 for 2026-12-27 to 2026-12-29. I also keep short notes of 1 earlier conversation(s). Say 'forget ...' to remove any of these."
+     ],
+     "crashed": false,
+     "budgets": [],
+     "wall_s": 10.31
+    },
+    {
+     "date": "2026-12-20",
+     "turns": [
+      "Find me a car from 2 Jan to 4 Jan",
+      "What did I book last time?"
+     ],
+     "run_id": "20261210T221434-bf259f",
+     "start": "Hello Nisha, welcome back to DriveEasy. How can I help you today?",
+     "replies": [
+      "Using your usual branch Pune Station. Here are 4 options for you: CAR-401 Tata Punch, CAR-403 MG ZS EV, CAR-402 Kia Seltos. Which one would you like to book?",
+      "Sorry, I can only help with DriveEasy car rentals - searching, booking, changing or cancelling cars and our rental policies. Saved preferences: preferred location = Pune Station. Past events: 2026-12-10 booked Hyundai Verna (CAR-202) R-6005 for 2026-12-27 to 2026-12-29. I also keep short notes of 2 earlier conversation(s). Say 'forget ...' to remove any of these."
+     ],
+     "crashed": false,
+     "budgets": [],
+     "wall_s": 16.09
+    }
+   ]
+  }
+ ]
+}

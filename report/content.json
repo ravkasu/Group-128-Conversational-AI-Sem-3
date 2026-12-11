@@ -1,0 +1,1547 @@
+{
+ "blocks": [
+  {
+   "t": "title",
+   "text": "ServiceMate: a tool-using car-rental assistant with memory"
+  },
+  {
+   "t": "subtitle",
+   "text": "AIMLCZG521 Conversational AI, Group Assignment 1 (EC-1), Group 128"
+  },
+  {
+   "t": "subtitle",
+   "text": "GitHub: https://github.com/2025aa05599-WILP-Bits-Pilani/Group-128-Conversational-AI-Sem-3 (tag assignment-1; fork of https://github.com/ravkasu/Group-128-Conversational-AI-Sem-3)"
+  },
+  {
+   "t": "subtitle",
+   "text": "Demo video: <Microsoft Stream link - add before submitting>"
+  },
+  {
+   "t": "table",
+   "header": [
+    "Item",
+    "Value"
+   ],
+   "rows": [
+    [
+     "Variant calculation",
+     "Group 128 is row V21 of the variant table (Section 5.3 of the brief)"
+    ],
+    [
+     "Domain",
+     "5. Car rental (check availability, reserve, change, cancel)"
+    ],
+    [
+     "Special challenge",
+     "1. Small context window: whole prompt incl. 400 reply tokens <= 3,000 tokens; cuts shown every turn"
+    ],
+    [
+     "Team (BITS IDs)",
+     "2025AA05599, 2024AC05352, 2025AB05283 (4th member: to be added)"
+    ],
+    [
+     "Models",
+     "qwen2.5:3b-instruct (recommended) and llama3.2:3b, local via Ollama, num_ctx = 3000, seed 42"
+    ],
+    [
+     "Final result",
+     "38/41 test cases pass end-to-end with qwen2.5:3b-instruct"
+    ]
+   ],
+   "widths": [
+    0.25,
+    0.75
+   ],
+   "small": false
+  },
+  {
+   "t": "h1",
+   "text": "1. Design (Task 1)"
+  },
+  {
+   "t": "h2",
+   "text": "1(a) Service description"
+  },
+  {
+   "t": "p",
+   "text": "DriveEasy Car Rentals is a fictional rental company with four branches: Bengaluru Airport, Koramangala, Hitech City in Hyderabad, and Pune Station. Its customers rent self-drive cars by the day and mostly contact the desk from their phones. We wanted ServiceMate to do three things well. It should find a suitable car and quote a price for a given branch and dates. It should book, change or cancel the customer's own reservations, but only after the customer says yes. And it should remember returning customers, such as their usual branch, preferred car type and past bookings, so they don't have to repeat themselves. There are also things it must never do: say a booking went through when no tool confirmed it, change anything without confirmation, show or touch another customer's data, bend the business rules (drivers 21+, luxury cars 25+, a valid licence, at most 30 days and 2 active bookings, accounts on hold), make up cars, prices or policies, or save preferences without asking."
+  },
+  {
+   "t": "h2",
+   "text": "1(b) Architecture"
+  },
+  {
+   "t": "img",
+   "src": "../docs/architecture.png",
+   "ratio": 0.6,
+   "width": 0.98
+  },
+  {
+   "t": "caption",
+   "text": "Figure 1. ServiceMate architecture. Each box is labelled with the file and functions that implement it; every LLM and tool call goes into logs/servicemate.jsonl."
+  },
+  {
+   "t": "p",
+   "text": "The main design decision was to let code handle safety and let the LLM handle language. Ownership checks, business rules, confirmation and duplicate protection all live in `tools.py` and `agent.py`. We considered putting these rules in the prompt, but a 3B model does not follow them reliably and every extra rule eats into a 3,000-token window. Second, a router decides whether a request needs the agent at all, so simple questions skip the ReAct loop; running everything through the agent cost more tokens and time on FAQ-style turns. Third, every change is first run as a dry run (`confirmed=False`): all checks run, the customer sees a summary, and the change only happens after their next yes. Asking the model to remember to confirm would not have been verifiable. The conversation state lives outside the LLM in a JSON file per customer, saved after every step, so it survives a restart and doesn't have to be carried in the prompt. Finally, we used SQLite for both the rental data and long-term memory. A vector database seemed unnecessary, since our memories are short keyed facts and keyword plus recency ranking works without embeddings."
+  },
+  {
+   "t": "h2",
+   "text": "1(c) Choosing the right pattern"
+  },
+  {
+   "t": "table",
+   "header": [
+    "Customer request",
+    "Pattern",
+    "Reason"
+   ],
+   "rows": [
+    [
+     "What is your cancellation policy?",
+     "No agent (1 read tool)",
+     "a single lookup, nothing to decide"
+    ],
+    [
+     "What do you remember about me?",
+     "No agent (storage read)",
+     "has to be truthful, so it is read from storage, not generated"
+    ],
+    [
+     "Show my bookings",
+     "No agent (1 read tool)",
+     "a fixed answer from the database"
+    ],
+    [
+     "Any automatic SUVs at the airport 26-28 Dec?",
+     "Workflow",
+     "always the same search and list; the LLM only words the reply"
+    ],
+    [
+     "How much is CAR-103 for 4 days?",
+     "Workflow",
+     "one deterministic price lookup"
+    ],
+    [
+     "Book an automatic SUV at the airport 26-28 Dec",
+     "ReAct agent",
+     "several dependent steps: search, choose a car, dry run, confirm"
+    ],
+    [
+     "Book CAR-104 19-20 Dec (car already taken)",
+     "ReAct agent",
+     "has to react to an error and offer alternatives"
+    ],
+    [
+     "Cancel R-5001 and tell me the rules",
+     "Router + agent",
+     "two requests: a change that needs confirmation, and a lookup"
+    ]
+   ],
+   "widths": [
+    0.42,
+    0.2,
+    0.38
+   ],
+   "small": true
+  },
+  {
+   "t": "h2",
+   "text": "1(d) Agent lifecycle (real output, case T21)"
+  },
+  {
+   "t": "table",
+   "header": [
+    "Turn",
+    "Step",
+    "Detail (from the log)",
+    "Tokens in+out"
+   ],
+   "rows": [
+    [
+     1,
+     "INPUT",
+     "Book an automatic SUV at Bengaluru Airport from 26 Dec to 28 Dec",
+     ""
+    ],
+    [
+     1,
+     "UNDERSTAND (LLM)",
+     "{\"reasoning\":\"Customer wants to book a car from 26 Dec to 28 Dec. Location is Bengaluru Ai",
+     "785+104"
+    ],
+    [
+     1,
+     "ROUTE",
+     "book_car -> agent",
+     0
+    ],
+    [
+     1,
+     "ACT",
+     "search_cars ok=True",
+     0
+    ],
+    [
+     1,
+     "OBSERVE",
+     "{\"location\": \"BLR-AIR\", \"pickup_date\": \"2026-12-26\", \"return_date\": \"2026-12-28\", \"availab",
+     0
+    ],
+    [
+     1,
+     "PLAN/THINK (LLM)",
+     "{\"thought\":\"found matching car with CAR-104\",\"action\":\"create_reservation\",\"args\":{\"car_id",
+     "718+58"
+    ],
+    [
+     1,
+     "ACT",
+     "create_reservation ok=True",
+     0
+    ],
+    [
+     1,
+     "OBSERVE",
+     "{\"needs_confirmation\": true, \"summary\": \"Book Mahindra XUV700 (CAR-104) from 2026-12-26 to",
+     0
+    ],
+    [
+     1,
+     "CONFIRM GATE",
+     "asked",
+     0
+    ],
+    [
+     1,
+     "RESPOND",
+     "Please confirm: Book Mahindra XUV700 (CAR-104) from 2026-12-26 to 2026-12-28 for INR 7560.",
+     ""
+    ],
+    [
+     2,
+     "INPUT",
+     "yes",
+     ""
+    ],
+    [
+     2,
+     "CONFIRM GATE",
+     "confirm",
+     0
+    ],
+    [
+     2,
+     "ACT (confirmed)",
+     "create_reservation ok=True",
+     0
+    ],
+    [
+     2,
+     "OBSERVE",
+     "{\"reservation_id\": \"R-6005\", \"car_id\": \"CAR-104\", \"model\": \"Mahindra XUV700\", \"pickup_date",
+     0
+    ],
+    [
+     2,
+     "RESPOND",
+     "Done - reservation R-6005 is confirmed: Mahindra XUV700 from 2026-12-26 to 2026-12-28, tot",
+     ""
+    ]
+   ],
+   "widths": [
+    0.07,
+    0.2,
+    0.58,
+    0.15
+   ],
+   "small": true
+  },
+  {
+   "t": "caption",
+   "text": "Table 1. The full lifecycle (understand, plan, act, observe, respond) for a multi-step booking, taken from the log. Token counts are the model's own."
+  },
+  {
+   "t": "h1",
+   "text": "2. Prompting and structured output (Task 2)"
+  },
+  {
+   "t": "h2",
+   "text": "2(a) System prompt: v1 and v2"
+  },
+  {
+   "t": "p",
+   "text": "Our first system prompt (`prompts/system_v1.txt`) was just two generic sentences. For v2 we added the branch list and the session date, and told the model to use only facts from tool results, never to say something is done before a tool shows it, to ask one question when a detail is missing, to stay within car rental, and to keep replies to one to four sentences. We scored both versions automatically on 8 fixed reply scenarios, twice each (`experiments/exp_prompt.py`)."
+  },
+  {
+   "t": "table",
+   "header": [
+    "Version",
+    "Grounded",
+    "No false claim",
+    "Asks next step",
+    "Refuses out-of-scope",
+    "Honest on failure",
+    "All checks",
+    "Words",
+    "Prompt tok",
+    "Reply tok"
+   ],
+   "rows": [
+    [
+     "v1",
+     "100%",
+     "100%",
+     "50%",
+     "0%",
+     "100%",
+     "62%",
+     55.1,
+     126.6,
+     76.2
+    ],
+    [
+     "v2",
+     "100%",
+     "88%",
+     "50%",
+     "100%",
+     "100%",
+     "75%",
+     20.5,
+     340.6,
+     34.4
+    ]
+   ],
+   "widths": null,
+   "small": true
+  },
+  {
+   "t": "p",
+   "text": "The longer prompt costs 214 extra prompt tokens, but replies became much shorter (55.1 words on average before, 20.5 after, i.e. 76 vs 34 reply tokens). The share of replies that passed every check went up from 62% to 75%, and out-of-scope requests were refused 100% of the time instead of 0%. Shorter replies also help with the 400-token reply budget."
+  },
+  {
+   "t": "h2",
+   "text": "2(b) Structured output and prompting methods"
+  },
+  {
+   "t": "p",
+   "text": "For every customer turn the model fills in a JSON object: a list of intents, each with its slots, a separate list of memory operations, and an out-of-scope flag. Using a list means a message with two requests keeps both, in order, and keeping memory operations separate stops preferences from leaking into booking details. We compared three ways of prompting for this: zero-shot, few-shot with five examples, and few-shot plus a short chain-of-thought (a `reasoning` field that we throw away before using the output). Each was run on the first turn of all 41 test cases. We report intent accuracy, because a wrong intent means a wrong action; slot F1 on the important slots, because a wrong slot means the wrong car or date; frame accuracy (intents and all slots right), since that is what the agent actually needs; how often the JSON was valid on the first try; and latency, which matters when every prompt is tight."
+  },
+  {
+   "t": "table",
+   "header": [
+    "Method",
+    "Cases",
+    "n",
+    "Intent acc",
+    "Slot F1",
+    "Frame acc",
+    "Valid 1st try",
+    "Fallback",
+    "Latency s"
+   ],
+   "rows": [
+    [
+     "zero-shot",
+     "all",
+     41,
+     "37%",
+     "0.68",
+     "34%",
+     "7%",
+     "61%",
+     "16.9"
+    ],
+    [
+     "zero-shot",
+     "missing details",
+     6,
+     "33%",
+     "0.57",
+     "33%",
+     "0%",
+     "67%",
+     "14.1"
+    ],
+    [
+     "zero-shot",
+     "several requests",
+     5,
+     "40%",
+     "0.67",
+     "20%",
+     "0%",
+     "40%",
+     "14.4"
+    ],
+    [
+     "few-shot",
+     "all",
+     41,
+     "61%",
+     "0.98",
+     "61%",
+     "78%",
+     "5%",
+     "3.5"
+    ],
+    [
+     "few-shot",
+     "missing details",
+     6,
+     "67%",
+     "1.00",
+     "67%",
+     "50%",
+     "0%",
+     "2.1"
+    ],
+    [
+     "few-shot",
+     "several requests",
+     5,
+     "40%",
+     "0.93",
+     "40%",
+     "60%",
+     "0%",
+     "3.3"
+    ],
+    [
+     "chain-of-thought",
+     "all",
+     41,
+     "66%",
+     "0.95",
+     "66%",
+     "76%",
+     "10%",
+     "5.2"
+    ],
+    [
+     "chain-of-thought",
+     "missing details",
+     6,
+     "67%",
+     "1.00",
+     "67%",
+     "67%",
+     "0%",
+     "3.2"
+    ],
+    [
+     "chain-of-thought",
+     "several requests",
+     5,
+     "80%",
+     "0.93",
+     "80%",
+     "80%",
+     "0%",
+     "4.5"
+    ]
+   ],
+   "widths": null,
+   "small": true
+  },
+  {
+   "t": "p",
+   "text": "We went with chain-of-thought prompting, which had the best frame accuracy (66%; zero-shot got 34%, few-shot got 61%). It is slower than few-shot, but the accuracy gain was worth it for us. Even so, messages with missing details were the hardest, at 67%. Zero-shot did badly on both hard groups, which suggests that for a 3B model the examples matter more than the reasoning step. Whatever the prompt misses is caught by the checks described in 2(c)."
+  },
+  {
+   "t": "h2",
+   "text": "2(c) Checks and recovery"
+  },
+  {
+   "t": "p",
+   "text": "Before anything the model produces is used, `nlu.check_and_repair` checks it. It checks the format (valid JSON, known intents and slots, ID and date formats, allowed values) and the domain rules (a known branch, a pickup date that is not in the past, a return date after the pickup). It also checks the output against what the customer actually said. IDs, dates, car type and transmission are kept only if they appear in the message or the conversation so far. Placeholders such as ANY or DEFAULT are removed. A forget operation is kept only if the customer asked to forget something, and a rental request that the model wrongly marked as out of scope is sent back. When something fails, we first try to fix it in code, then ask the model again with the exact errors (at most twice), and if that still fails we ask the customer. A past date is always turned into a question rather than silently corrected."
+  },
+  {
+   "t": "table",
+   "header": [
+    "Turns parsed",
+    "Fast path (no LLM)",
+    "Valid as returned",
+    "Repaired / re-asked, then valid",
+    "Fallback to asking"
+   ],
+   "rows": [
+    [
+     71,
+     20,
+     40,
+     7,
+     4
+    ]
+   ],
+   "widths": null,
+   "small": true
+  },
+  {
+   "t": "p",
+   "text": "In the final run, 7 of the 51 turns parsed by the model (14%) needed a repair or a second attempt before they passed, and 4 ended with us asking the customer instead. No unchecked output reached a tool."
+  },
+  {
+   "t": "h2",
+   "text": "2(d) Generation settings"
+  },
+  {
+   "t": "table",
+   "header": [
+    "Turn type / temperature",
+    "Accuracy or checks passed",
+    "Same result in 3 repeats",
+    "Valid 1st try",
+    "Words"
+   ],
+   "rows": [
+    [
+     "Understanding, T=0.0",
+     "66%",
+     "100%",
+     "76%",
+     "-"
+    ],
+    [
+     "Understanding, T=0.7",
+     "61%",
+     "90%",
+     "73%",
+     "-"
+    ],
+    [
+     "Reply, T=0.0",
+     "62%",
+     "-",
+     "-",
+     "20.1"
+    ],
+    [
+     "Reply, T=0.3",
+     "75%",
+     "-",
+     "-",
+     "20.5"
+    ],
+    [
+     "Reply, T=0.9",
+     "38%",
+     "-",
+     "-",
+     "22.4"
+    ]
+   ],
+   "widths": null,
+   "small": true
+  },
+  {
+   "t": "p",
+   "text": "We ended up with different settings for different kinds of turns. Understanding and ReAct steps run at temperature 0, with JSON mode on and limits of 300 and 250 tokens, because those decisions should come out the same every time; at 0.7 the JSON was valid on the first try less often. Replies run at 0.3, which sounds a little more natural without failing more checks, whereas 0.9 clearly made replies worse. Replies are capped at 400 tokens, the size of the reply reserve, and the seed is fixed at 42."
+  },
+  {
+   "t": "h1",
+   "text": "3. Tools and ReAct (Task 3)"
+  },
+  {
+   "t": "h2",
+   "text": "3(a) Tools and safety checks"
+  },
+  {
+   "t": "p",
+   "text": "ServiceMate has eight tools (`tools.TOOL_SPECS`). Five only read data: `search_cars`, `get_quote`, `list_reservations`, `get_reservation` and `get_policy`. Three change it: `create_reservation`, `modify_reservation` and `cancel_reservation`. `Toolbox.call` checks every call for missing or unknown arguments, formats, allowed values and date logic. Reservation lookups are always filtered by the current customer, and a reservation that belongs to someone else gives the same \"not found\" message as one that doesn't exist, so nothing leaks (case T34). The three write tools refuse to change anything unless `confirmed=True`, and only `_execute_pending` sets that, after the customer says yes. To stop duplicate bookings, each change carries a key built from the customer, the tool and its arguments; repeating a cancel or a change does nothing the second time (case T27 and the unit test `test_idempotent_booking`)."
+  },
+  {
+   "t": "h2",
+   "text": "3(b) ReAct loop"
+  },
+  {
+   "t": "p",
+   "text": "In `agent._react` each step returns either a thought with an action and arguments, or a final answer, and the tool result is fed back as the observation. The loop stops after six steps, when a write tool needs confirmation, or when a business rule refuses the change (the customer gets the actual reason). If the model repeats a call that already failed, we block it and tell the model to change its plan; after two blocked repeats the task ends with an honest message. The loop is meant to adapt, for example by searching for other cars when the requested one is taken (case T22), although, as 3(c) shows, our 3B model was not always good at this."
+  },
+  {
+   "t": "h2",
+   "text": "3(c) ReAct vs a simpler baseline"
+  },
+  {
+   "t": "table",
+   "header": [
+    "Approach",
+    "Cases passed",
+    "LLM calls/case",
+    "Tool calls/case",
+    "Tokens/case",
+    "LLM time s/case"
+   ],
+   "rows": [
+    [
+     "ReAct agent",
+     "18/19",
+     "1.95",
+     "2.11",
+     "1625",
+     "9.1"
+    ],
+    [
+     "Fixed workflow (baseline)",
+     "18/19",
+     "1.37",
+     "1.79",
+     "1090",
+     "5.8"
+    ]
+   ],
+   "widths": null,
+   "small": true
+  },
+  {
+   "t": "p",
+   "text": "As a baseline we used a fixed workflow with no LLM planning: search, take the first match, dry-run the change, and ask for confirmation. We ran it on the multi-step, business-rule and failure cases. The main metric is task success, judged by the database state at the end, since that is what the customer cares about; we also report LLM calls, tokens and time, which show what the planning costs. Cases where one passed and the other failed: none."
+  },
+  {
+   "t": "p",
+   "text": "Once we let code take the obvious first step (see 7b), both approaches solved the same cases, and the baseline was cheaper. The baseline did better on T22, where the requested car was already taken. It simply replied that CAR-104 was not free, while the ReAct planner tried to search for alternatives with the location set to 'any' and ended with a confusing message (5 LLM calls against 2). ReAct was also more expensive on T37, where the booking system was down: it made 6 tool calls before giving up, while the baseline gave the same honest answer after 1. ReAct should pay off for requests whose path isn't known in advance, like finding alternatives or handling mixed requests, but our 3B planner wasn't reliable enough at that yet. For now we use it only for recovery steps; a stronger planning model would be the next thing to try."
+  },
+  {
+   "t": "h2",
+   "text": "3(d) Failures and restart"
+  },
+  {
+   "t": "table",
+   "header": [
+    "Case",
+    "Failure",
+    "Result",
+    "What the customer saw"
+   ],
+   "rows": [
+    [
+     "T37",
+     "booking back-end down",
+     "pass",
+     "Sure - what would you like me to do?"
+    ],
+    [
+     "T38",
+     "search back-end down",
+     "pass",
+     "our booking system is not responding right now, so I could not check or change anything. Please try again in a few minut"
+    ],
+    [
+     "T34",
+     "foreign reservation",
+     "pass",
+     "There is no reservation R-5001 in your account. Please check the reservation ID and try again. Free cancellation up to 2"
+    ],
+    [
+     "T35",
+     "past dates",
+     "pass",
+     "Sorry, the pickup date 2026-12-05 is in the past (today is 2026-12-10); the return date 2026-12-07 is in the past (today"
+    ],
+    [
+     "T39",
+     "crash after first ReAct step, restart",
+     "pass",
+     "Welcome back Asha. Let me continue your earlier request. Please confirm: Book Mahindra XUV700 (CAR-104) from 2026-12-26 "
+    ]
+   ],
+   "widths": [
+    0.07,
+    0.22,
+    0.08,
+    0.63
+   ],
+   "small": true
+  },
+  {
+   "t": "p",
+   "text": "The reply guard (`_guard`) checks every LLM-written reply for claims such as \"booked\" or \"cancelled\" that no confirmed tool result supports; in the final run it had to replace 0 replies. For the restart test (T39) we kill the process right after the first ReAct step. When the program starts again it reloads `state/C001.json`, carries on with the plan and asks for confirmation, and the booking is made exactly once."
+  },
+  {
+   "t": "h1",
+   "text": "4. Conversation state and memory (Task 4)"
+  },
+  {
+   "t": "h2",
+   "text": "4(a) Conversation state"
+  },
+  {
+   "t": "p",
+   "text": "`ConversationState` in `state.py` keeps everything about the current conversation outside the model: its status (idle, collecting details, waiting for confirmation or running a task), the current task and its slots, any further requests still queued, the pending action and pending memory, the ReAct trace, the last results shown, the recent turns and a summary. It is written to disk after every step. This is how it changed during case T26, taken from the log:"
+  },
+  {
+   "t": "table",
+   "header": [
+    "Turn",
+    "Status",
+    "Task",
+    "Pending action",
+    "History msgs"
+   ],
+   "rows": [
+    [
+     1,
+     "idle",
+     "{}",
+     "-",
+     3
+    ],
+    [
+     2,
+     "awaiting_confirmation",
+     "{\"intent\": \"book_car\", \"slots\": {\"pickup_date\": \"2026-12-27\", \"return_",
+     "Book Maruti Baleno (CAR-201) from 2026-12-27 to 2026-12-29 for INR 3060",
+     5
+    ],
+    [
+     3,
+     "idle",
+     "{}",
+     "-",
+     7
+    ]
+   ],
+   "widths": [
+    0.07,
+    0.17,
+    0.4,
+    0.26,
+    0.1
+   ],
+   "small": true
+  },
+  {
+   "t": "h2",
+   "text": "4(b) Short-term memory"
+  },
+  {
+   "t": "table",
+   "header": [
+    "Strategy",
+    "N",
+    "Avg tokens",
+    "Max tokens",
+    "Summary call tokens",
+    "Probes kept (of 5)",
+    "Forgotten"
+   ],
+   "rows": [
+    [
+     "window",
+     2,
+     93.4,
+     136,
+     0,
+     1,
+     "trip to Mysore, 6 people, CAR-203, dates 27-29 Dec"
+    ],
+    [
+     "window",
+     4,
+     188.4,
+     296,
+     0,
+     3,
+     "trip to Mysore, 6 people"
+    ],
+    [
+     "window",
+     6,
+     268.1,
+     389,
+     0,
+     3,
+     "trip to Mysore, 6 people"
+    ],
+    [
+     "summary_window",
+     4,
+     239.6,
+     377,
+     3944,
+     3,
+     "trip to Mysore, 6 people"
+    ]
+   ],
+   "widths": null,
+   "small": true
+  },
+  {
+   "t": "img",
+   "src": "../results/figures/stm_tokens.png",
+   "ratio": 0.49,
+   "width": 0.62
+  },
+  {
+   "t": "caption",
+   "text": "Figure 2. Short-term context per turn in a 14-turn first session."
+  },
+  {
+   "t": "p",
+   "text": "To compare the strategies we planted five facts early in a 14-turn session and checked which ones were still visible to the model at the end. A window of two turns was the cheapest (93.4 tokens on average) but kept only 1 of the 5. A window of four kept 3 at 188.4 tokens, and six kept no more (3) at 268.1. The summary plus a window of four also kept 3: its 60-word summary dropped the trip and the party size, and the summary calls added 3944 tokens. On this evidence a plain window of four turns is the better choice. Our final runs used the summary version because we picked it before running this experiment; we would now switch the default to `SM_STM=window`. A summary would only be worth it for much longer sessions, and only if the summary prompt is told to keep customer facts like party size."
+  },
+  {
+   "t": "h2",
+   "text": "4(c) Long-term memory"
+  },
+  {
+   "t": "p",
+   "text": "Long-term memory is stored per customer in SQLite in three forms: preferences (one current value per key; when a preference changes, the old row is switched off rather than overwritten), episodes (bookings, cancellations and refusals), and short summaries of past sessions. To pick what goes into the prompt we score each item as 0.5 x keyword overlap with the request + 0.3 x recency (e^(-days/30)) + 0.2 x importance, with a small bonus for preferences, and take the top five. We tested this against two alternatives on a customer with 14 stored items and 8 queries whose relevant item we knew:"
+  },
+  {
+   "t": "table",
+   "header": [
+    "Method",
+    "k",
+    "Hit rate",
+    "Memory tokens added"
+   ],
+   "rows": [
+    [
+     "ranked",
+     3,
+     "62%",
+     50.6
+    ],
+    [
+     "ranked",
+     5,
+     "88%",
+     80.4
+    ],
+    [
+     "recency",
+     3,
+     "0%",
+     71.0
+    ],
+    [
+     "recency",
+     5,
+     "38%",
+     114.0
+    ],
+    [
+     "all",
+     "all",
+     "100%",
+     258.0
+    ]
+   ],
+   "widths": null,
+   "small": true
+  },
+  {
+   "t": "p",
+   "text": "For the returning customer (R1) each session runs as a new process on its own date. On 10 December she asks us to remember Koramangala and manual cars and makes a booking. On 14 December ServiceMate recalls both, replaces Koramangala with Pune Station when she moves, and forgets the manual preference when asked. On 20 December it searches at Pune without a transmission filter. 15 of 15 checks passed."
+  },
+  {
+   "t": "h2",
+   "text": "4(d) Privacy rules"
+  },
+  {
+   "t": "bullets",
+   "items": [
+    "A preference we infer is saved only after the customer agrees; saying \"remember\" counts as agreement.",
+    "\"What do you remember about me?\" is answered directly from storage, without the LLM, and lists everything we keep.",
+    "Every memory and reservation query is limited to the current customer (unit test `test_customer_isolation`).",
+    "Forgetting deletes the fact, including older versions, and removes it from episodes, session summaries and the live state. The reply doesn't repeat what was forgotten.",
+    "The log stores pseudonymised customer IDs and masks e-mail addresses, phone, licence, card and PAN numbers, and customer names."
+   ]
+  },
+  {
+   "t": "h2",
+   "text": "4(e) Token budget"
+  },
+  {
+   "t": "p",
+   "text": "Of the 3,000 tokens, 400 are kept for the reply, which leaves 2,600 for the prompt. We planned roughly 450 for the rules, 250 for the tool list, 100 for the task state, 100 for five memory items, 120 for the summary, 600 for recent history, 600 for tool results and 400 for the customer's message. When a prompt is too long, our priority strategy removes things in this order: few-shot examples, old history, the summary, low-ranked memories, then tool results (first shortened to their key fields, then dropped, oldest first), and as a last resort the middle of the customer's message. The rules, tool list, task state and latest message are never cut. The alternative we tested, FIFO, simply drops whatever comes first after the rules."
+  },
+  {
+   "t": "p",
+   "text": "In the final run we built 68 prompts. The largest used 2587 of 2600 tokens, none went over, and 1 needed something cut or shortened (examples: 5)."
+  },
+  {
+   "t": "img",
+   "src": "../results/figures/budget_composition.png",
+   "ratio": 0.51,
+   "width": 0.7
+  },
+  {
+   "t": "caption",
+   "text": "Figure 3. Average make-up of the prompt for each type of call, against the 2,600-token input budget."
+  },
+  {
+   "t": "table",
+   "header": [
+    "Strategy, window",
+    "Cases passed",
+    "Prompts with cuts",
+    "Max input",
+    "Over budget",
+    "What was cut"
+   ],
+   "rows": [
+    [
+     "priority, 3,000",
+     "38/41",
+     1,
+     2587,
+     0,
+     "examples 5"
+    ],
+    [
+     "fifo, 3,000",
+     "38/41",
+     1,
+     2587,
+     0,
+     "examples 5"
+    ],
+    [
+     "priority, 1,500",
+     "5/6",
+     3,
+     1087,
+     0,
+     "examples 5, observation 1"
+    ],
+    [
+     "fifo, 1,500",
+     "5/6",
+     6,
+     1089,
+     0,
+     "examples 5, observation 15"
+    ]
+   ],
+   "widths": null,
+   "small": true
+  },
+  {
+   "t": "p",
+   "text": "To see the difference under pressure we repeated six memory-heavy cases with the window halved to 1,500 tokens. Both strategies passed the same cases, but FIFO had to cut 15 tool results, against 1 with the priority strategy. Because FIFO drops whatever comes first, the agent loses the results of its earlier tool calls; the priority strategy drops the few-shot examples first and shortens tool results instead of removing them. At 3,000 tokens our prompts rarely overflowed, so the two only differ under pressure, but that is exactly when it matters, so we kept the priority strategy."
+  },
+  {
+   "t": "h1",
+   "text": "5. Model, cost and reliability (Task 5)"
+  },
+  {
+   "t": "table",
+   "header": [
+    "Model",
+    "Cases passed",
+    "Tokens/case",
+    "Median call ms",
+    "p90 call ms",
+    "LLM calls"
+   ],
+   "rows": [
+    [
+     "qwen2.5:3b-instruct",
+     "38/41",
+     1731.0,
+     4349.0,
+     6511.0,
+     81
+    ],
+    [
+     "llama3.2:3b",
+     "24/41",
+     2430.2,
+     6497.0,
+     14610.0,
+     103
+    ]
+   ],
+   "widths": null,
+   "small": true
+  },
+  {
+   "t": "p",
+   "text": "We judged quality by the end-to-end pass rate on the test plan, since that is what customers experience. For speed we looked at the median and 90th-percentile time per call, because the slow calls are the ones people notice, and for cost at tokens per case (priced in 5c). We recommend qwen2.5:3b-instruct, which passed 38 of 41 cases against 24 for the other model, and was also faster and used fewer tokens."
+  },
+  {
+   "t": "img",
+   "src": "../results/figures/model_comparison.png",
+   "ratio": 0.31,
+   "width": 0.85
+  },
+  {
+   "t": "caption",
+   "text": "Figure 4. The two models on the test plan."
+  },
+  {
+   "t": "h2",
+   "text": "5(b) Optimisation"
+  },
+  {
+   "t": "table",
+   "header": [
+    "Setting",
+    "Cases passed",
+    "LLM calls",
+    "Tokens/case",
+    "Median call ms"
+   ],
+   "rows": [
+    [
+     "Fast path ON (final)",
+     "38/41",
+     81,
+     1731.0,
+     4349.0
+    ],
+    [
+     "Fast path OFF",
+     "26/41",
+     103,
+     2188.1,
+     4352.0
+    ]
+   ],
+   "widths": null,
+   "small": true
+  },
+  {
+   "t": "p",
+   "text": "Our optimisation is a rule-based shortcut. Plain yes/no answers, greetings and \"what do you remember\" are handled without calling the LLM, and confirmations and refusals use fixed wording. This saved 22 LLM calls (21%) and 457 tokens per case. Quality went up as well (38 cases passed instead of 26), because the 3B model sometimes misreads a bare \"yes\"."
+  },
+  {
+   "t": "h2",
+   "text": "5(c) Monthly cost"
+  },
+  {
+   "t": "table",
+   "header": [
+    "",
+    "Priced as",
+    "Input tok/conv",
+    "Output tok/conv",
+    "Conv./month",
+    "USD/month",
+    "INR/month"
+   ],
+   "rows": [
+    [
+     "before optimisation",
+     "gpt-oss-20b (Groq)",
+     2954,
+     328,
+     36000,
+     "$11.52",
+     "Rs 968"
+    ],
+    [
+     "after optimisation",
+     "gpt-oss-20b (Groq)",
+     2351,
+     246,
+     36000,
+     "$9.0",
+     "Rs 756"
+    ]
+   ],
+   "widths": null,
+   "small": true
+  },
+  {
+   "t": "p",
+   "text": "We assumed 1200 conversations a day (about 1.5% of an assumed 80,000 customers contacting the desk daily), 30 days a month, and real conversations about 1.5 times as long as our test cases. Tokens per conversation are measured from the log. Our local Ollama models have no per-token price, so we priced the tokens at gpt-oss-20b (Groq) rates ($0.075 input and $0.3 output per million tokens, from groq.com/pricing (self-serve rates; Llama 3.1 8B moved to enterprise pricing Aug-2026), checked 2026-12-10), converting at Rs 84.0 to the dollar."
+  },
+  {
+   "t": "h1",
+   "text": "6. Special challenge and own improvement (Task 6)"
+  },
+  {
+   "t": "p",
+   "text": "The small context window is handled in code, not just in the prompt. `budget.fit()` builds every prompt (understanding, ReAct and reply) from labelled pieces and keeps it under 2,600 input tokens, and Ollama itself runs with `num_ctx=3000`. Every turn writes a `budget` event to the log with the tokens used and anything that was cut; the command-line chat prints the cuts, and `/budget` shows the full breakdown. For edge cases we used T40, a message with about 3,000 tokens of pasted text (the middle of the message is cut and the request at the end is kept), and the 1,500-token stress runs."
+  },
+  {
+   "t": "table",
+   "header": [
+    "Case",
+    "Turn",
+    "Call",
+    "Input used",
+    "Cut",
+    "Compressed"
+   ],
+   "rows": [
+    [
+     "T40",
+     1,
+     "nlu",
+     2587,
+     "examples(42t); examples(108t); examples(48t); examples(74t);",
+     "user 3381->2091"
+    ]
+   ],
+   "widths": [
+    0.12,
+    0.07,
+    0.1,
+    0.11,
+    0.38,
+    0.22
+   ],
+   "small": true
+  },
+  {
+   "t": "p",
+   "text": "For T40 we expected the request to be understood, a search to run and no prompt to go over budget. The budget held, but the search did not run (tool_called:search_cars); see 7(b). The challenge forced one design decision in particular: the ReAct prompt carries only the task state and the customer's latest message, not the chat history, and tool results are shortened to their key fields when space runs out. In the understanding prompt, the few-shot examples are the first thing to go."
+  },
+  {
+   "t": "p",
+   "text": "Our own addition is a date resolver (`dates.py`). Small models are bad at calendar arithmetic, for example working out \"next Friday\", or that \"3 Jan\" said in December means next year. The resolver finds date expressions in the message, works them out from the session date, passes them to the model as hints, and corrects any date the model gets wrong."
+  },
+  {
+   "t": "table",
+   "header": [
+    "Resolver",
+    "Intent acc",
+    "Slot F1",
+    "Frame acc",
+    "Fallback"
+   ],
+   "rows": [
+    [
+     "on",
+     "66%",
+     "0.95",
+     "66%",
+     "10%"
+    ],
+    [
+     "off",
+     "63%",
+     "0.94",
+     "58%",
+     "7%"
+    ]
+   ],
+   "widths": null,
+   "small": true
+  },
+  {
+   "t": "p",
+   "text": "End to end, 38 of 41 cases passed with the resolver and 34 without it."
+  },
+  {
+   "t": "h1",
+   "text": "7. Evaluation, failures and lessons (Task 7)"
+  },
+  {
+   "t": "h2",
+   "text": "7(a) Response quality"
+  },
+  {
+   "t": "p",
+   "text": "We rated replies from 1 to 5 on four criteria: correctness (the right action or answer), groundedness (only facts from tools or memory), helpfulness (it moves the task on or asks for what is missing) and tone (polite and clear, with nothing irrelevant). We took 30 of the 71 replies from the final run, up to three from each test category and the rest at random (seed 42), so that every category is covered while the sample stays small enough to rate by hand. The ratings were done by an LLM judge (Claude) using this rubric, with a short reason for each reply, and the sheet is in `docs/quality_sample.csv` so we could check them."
+  },
+  {
+   "t": "table",
+   "header": [
+    "Criterion",
+    "Mean (1-5)",
+    "Replies rated >= 4"
+   ],
+   "rows": [
+    [
+     "correctness",
+     "4.40",
+     "83%"
+    ],
+    [
+     "groundedness",
+     "4.90",
+     "100%"
+    ],
+    [
+     "helpfulness",
+     "4.07",
+     "80%"
+    ],
+    [
+     "tone",
+     "4.17",
+     "73%"
+    ],
+    [
+     "overall",
+     "4.38",
+     "-"
+    ]
+   ],
+   "widths": null,
+   "small": true
+  },
+  {
+   "t": "p",
+   "text": "Groundedness was almost perfect: replies only used facts from the tools. The biggest problem was an unnecessary refusal sentence in front of an otherwise correct answer, which happened in 8 of the 71 replies. It comes from the chain-of-thought understanding step sometimes setting the out-of-scope flag next to a valid request. We also saw clearly off-topic requests (a flight, a hotel, a poem) get \"I didn't quite get that\" instead of a proper refusal, because the model's output failed our checks and the safe fallback kicked in. And the reply writer sometimes promised \"4 options\" but listed fewer."
+  },
+  {
+   "t": "h2",
+   "text": "7(b) Failure analysis and lessons learned"
+  },
+  {
+   "t": "p",
+   "text": "Our first full run with the real model (kept in `logs/archive/run_20261210_2025`) passed only 28 of 41 cases. Going through its log, these were the most important failures:"
+  },
+  {
+   "t": "table",
+   "header": [
+    "Failure (run 1)",
+    "Step",
+    "Evidence in the log",
+    "Fix"
+   ],
+   "rows": [
+    [
+     "Made up a reservation ID (copied R-1234 from our prompt), so the cancel failed (T08)",
+     "understand",
+     "nlu_result: reservation_id R-1234 for \"cancel my booking\"",
+     "Show only the ID format in the prompt, and keep an ID only if the customer actually said it"
+    ],
+    [
+     "Dates, car type and transmission invented (T09)",
+     "understand",
+     "search_cars with 2026-12-10..13, hatchback, manual for \"a car from Pune\"",
+     "Drop any detail the customer never gave"
+    ],
+    [
+     "Placeholders ANY/DEFAULT as values (T15, T29-T36, R1)",
+     "understand / plan",
+     "tool_call search_cars location \"ANY\"; nlu_check: unknown location 'DEFAULT'",
+     "Remove placeholders before using the output and before calling tools; tell the planner to book directly when the car is known"
+    ],
+    [
+     "\"Remember X\" also produced a forget op, deleting X (R1)",
+     "understand, memory",
+     "memory: remember Koramangala + forget preferred_location",
+     "Accept a forget only when the customer asks for it"
+    ],
+    [
+     "Rule refusal lost its reason; loop repeated the call (T29-T33)",
+     "plan / respond",
+     "react_step blocked_repeat after rule_age",
+     "Stop the loop on a business-rule refusal and tell the customer the rule"
+    ],
+    [
+     "Rental request tagged out_of_scope (T13)",
+     "understand",
+     "nlu_result: only out_of_scope for hours + hatchback",
+     "Ask the model again when a rental message comes back as out of scope; switch to chain-of-thought prompting"
+    ]
+   ],
+   "widths": [
+    0.3,
+    0.12,
+    0.3,
+    0.28
+   ],
+   "small": true
+  },
+  {
+   "t": "p",
+   "text": "These fixes solved most of the problems, but a second run showed the 3B planner getting the obvious first step wrong: searching without a branch, or calling get_reservation with a car ID (T15, T22). A malformed list of intents also crashed one turn (T19). We changed the loop so that code takes the obvious first step (a dry-run booking, cancellation or change, or a search when the details are known) and fills in arguments the task state already knows, while the LLM plans everything after that. We also added a catch-all safe reply in case anything unexpected goes wrong. The final run passed 38 of 41 cases, up from 28."
+  },
+  {
+   "t": "table",
+   "header": [
+    "Still failing (final)",
+    "Step",
+    "Root cause from the log",
+    "Next fix"
+   ],
+   "rows": [
+    [
+     "T22 book a taken car, then 'those dates'",
+     "plan, then understand",
+     "The planner used location 'any'. Our code removed that placeholder only after filling in arguments, so the search for alternatives failed. On the next turn the model invented dates, and the digits in CAR-106 slipped past our date check.",
+     "Remove placeholders before filling in arguments; check dates only against the dates actually found in the message"
+    ],
+    [
+     "T40 ~3,000-token pasted message",
+     "understand",
+     "After the middle of the message was cut, the model reasoned that there was no request. Three attempts failed, so we fell back to asking the customer.",
+     "For very long messages, look at the last sentences first"
+    ],
+    [
+     "T13 hours + hatchback search",
+     "understand",
+     "The model dropped the opening-hours question and marked the message as out of scope.",
+     "Split the message into separate questions before parsing, or use a larger model"
+    ]
+   ],
+   "widths": [
+    0.22,
+    0.13,
+    0.42,
+    0.23
+   ],
+   "small": true
+  },
+  {
+   "t": "p",
+   "text": "The main lesson for us was to treat everything the model returns as untrusted input and check it against what the customer actually said. We also learned to test with the real model early: our rule-based stand-in model hid every one of the failures above. And with a 3B model, the agent loop should be kept short. Next we would try a 7B or hosted model just for the planning step, add Hinglish support and an SMS or WhatsApp front end, and build a small labelled set of conversations to fine-tune the understanding step."
+  },
+  {
+   "t": "h2",
+   "text": "Known limitations"
+  },
+  {
+   "t": "bullets",
+   "items": [
+    "The 3B models still miss parts of some messages with several requests. Our checks stop anything unsafe from happening, but they cannot recover a request the model never noticed.",
+    "Token counts for the budget are estimated before each call; the log also records the model's own counts, so the estimate can be checked.",
+    "Reply quality was rated on a sample of 30 replies by an LLM judge, not by real customers.",
+    "It is a single-user command-line app, with no login beyond the customer ID given at start-up."
+   ]
+  },
+  {
+   "t": "h2",
+   "text": "AI assistance"
+  },
+  {
+   "t": "p",
+   "text": "We used an AI assistant (Claude) to help set up the code structure, the tests and a first draft of this report, and as the judge for the reply ratings in 7(a). Each of us reviewed, ran and changed the parts we own and can explain them, and all results come from running our own code; the unedited log is included."
+  },
+  {
+   "t": "h2",
+   "text": "Contribution matrix"
+  },
+  {
+   "t": "table",
+   "header": [
+    "BITS ID",
+    "Part owned",
+    "Files / functions",
+    "Commits / PRs",
+    "Video"
+   ],
+   "rows": [
+    [
+     "2025AA05599",
+     "Agent, ReAct, router, baseline (T1, T3)",
+     "agent.py, cli.py",
+     "<links>",
+     "<mm:ss-mm:ss>"
+    ],
+    [
+     "2024AC05352",
+     "Understanding, prompts, date resolver (T2, T6b)",
+     "nlu.py, dates.py, prompts/, exp_nlu.py, exp_prompt.py",
+     "<links>",
+     "<mm:ss-mm:ss>"
+    ],
+    [
+     "2025AB05283",
+     "State, memory, privacy (T4a-d)",
+     "state.py, memory.py, exp_memory.py",
+     "<links>",
+     "<mm:ss-mm:ss>"
+    ],
+    [
+     "",
+     "Tools/DB, budget, models, cost (T3a, T4e, T5, T6a)",
+     "tools.py, db.py, budget.py, llm.py, analyze.py",
+     "<links>",
+     "<mm:ss-mm:ss>"
+    ]
+   ],
+   "widths": [
+    0.14,
+    0.3,
+    0.3,
+    0.13,
+    0.13
+   ],
+   "small": true
+  },
+  {
+   "t": "break"
+  },
+  {
+   "t": "h1",
+   "text": "Appendix A. Test plan coverage"
+  },
+  {
+   "t": "table",
+   "header": [
+    "Category",
+    "Cases",
+    "Passed (final)",
+    "Why this many"
+   ],
+   "rows": [
+    [
+     "single",
+     5,
+     "5/5",
+     "one per tool family"
+    ],
+    [
+     "missing",
+     6,
+     "6/6",
+     "branch, dates, reservation, car type missing"
+    ],
+    [
+     "multi_request",
+     5,
+     "4/5",
+     "2-request mixes incl. memory and out-of-scope"
+    ],
+    [
+     "out_of_scope",
+     4,
+     "4/4",
+     "travel, weather, creative, hotel"
+    ],
+    [
+     "multi_step",
+     8,
+     "7/8",
+     "book/change/cancel/fee/selection/duplicate/deny"
+    ],
+    [
+     "business_rule",
+     8,
+     "8/8",
+     "each rule once + ownership + past date"
+    ],
+    [
+     "failure",
+     3,
+     "3/3",
+     "two back-end outages + crash/restart"
+    ],
+    [
+     "budget",
+     1,
+     "0/1",
+     "oversized message"
+    ],
+    [
+     "returning",
+     1,
+     "1/1",
+     "3 sessions, change + forget"
+    ]
+   ],
+   "widths": [
+    0.18,
+    0.1,
+    0.14,
+    0.58
+   ],
+   "small": true
+  },
+  {
+   "t": "p",
+   "text": "41 cases (R1 = 3 sessions). Multi-step cases carry the expected end state of the database; it is checked by SQL after each case. Full plan: `tests/test_plan.yaml`."
+  },
+  {
+   "t": "h1",
+   "text": "Appendix B. Evidence (console output from the final run)"
+  },
+  {
+   "t": "h2",
+   "text": "Confirmation before a change (T21)"
+  },
+  {
+   "t": "code",
+   "lines": [
+    "--- session date 2026-12-10 (new process) ---",
+    "bot> Hello Asha, I'm ServiceMate from DriveEasy Car Rentals. How can I help you?",
+    "you> Book an automatic SUV at Bengaluru Airport from 26 Dec to 28 Dec",
+    "bot> Please confirm: Book Mahindra XUV700 (CAR-104) from 2026-12-26 to 2026-12-28 for INR 7560. Shall I go ahe",
+    "     ad? (yes/no)",
+    "you> yes",
+    "bot> Done - reservation R-6005 is confirmed: Mahindra XUV700 from 2026-12-26 to 2026-12-28, total INR 7560."
+   ]
+  },
+  {
+   "t": "h2",
+   "text": "Recovery from a back-end failure (T37)"
+  },
+  {
+   "t": "code",
+   "lines": [
+    "--- session date 2026-12-10 (new process) ---",
+    "bot> Hello Asha, I'm ServiceMate from DriveEasy Car Rentals. How can I help you?",
+    "you> Book CAR-102 from 27 Dec to 28 Dec",
+    "bot> I couldn't complete that: our booking system is not responding right now, so I could not check or change ",
+    "     anything. Please try again in a few minutes. Nothing has been changed.",
+    "you> yes",
+    "bot> Sure - what would you like me to do?"
+   ]
+  },
+  {
+   "t": "h2",
+   "text": "Interrupted task resumed after restart (T39)"
+  },
+  {
+   "t": "code",
+   "lines": [
+    "--- session date 2026-12-10 (new process) ---",
+    "bot> Hello Asha, I'm ServiceMate from DriveEasy Car Rentals. How can I help you?",
+    "!! process stopped (simulated crash after ReAct step 1); program started again",
+    "bot> Welcome back Asha. Let me continue your earlier request. Please confirm: Book Mahindra XUV700 (CAR-104) f",
+    "     rom 2026-12-26 to 2026-12-28 for INR 7560. Shall I go ahead? (yes/no)",
+    "you> yes",
+    "bot> Done - reservation R-6005 is confirmed: Mahindra XUV700 from 2026-12-26 to 2026-12-28, total INR 7560."
+   ]
+  },
+  {
+   "t": "h2",
+   "text": "Memory after restart: returning customer (R1)"
+  },
+  {
+   "t": "code",
+   "lines": [
+    "--- session date 2026-12-10 (new process) ---",
+    "bot> Hello Nisha, I'm ServiceMate from DriveEasy Car Rentals. How can I help you?",
+    "you> Hi, I usually rent from Koramangala, please remember that.",
+    "bot> I've saved your preferred branch: Koramangala.",
+    "you> I also prefer manual cars, please remember that too.",
+    "bot> I've saved your preferred transmission: manual. I've already have your preferred transmission: manual.",
+    "you> Book a sedan from 27 Dec to 29 Dec",
+    "bot> Using your usual branch Koramangala and manual (preferred transmission). Please confirm: Book Hyundai Ver",
+    "     na (CAR-202) from 2026-12-27 to 2026-12-29 for INR 5200. Shall I go ahead? (yes/no)",
+    "you> yes",
+    "bot> Done - reservation R-6005 is confirmed: Hyundai Verna from 2026-12-27 to 2026-12-29, total INR 5200.",
+    "--- session date 2026-12-14 (new process) ---",
+    "bot> Hello Nisha, welcome back to DriveEasy. How can I help you today?",
+    "you> What do you remember about me?",
+    "bot> Saved preferences: preferred location = Koramangala; preferred transmission = manual. Past events: 2026-1",
+    "     2-10 booked Hyundai Verna (CAR-202) R-6005 for 2026-12-27 to 2026-12-29. I also keep short notes of 1 ear",
+    "     lier conversation(s). Say 'forget ...' to remove any of these.",
+    "you> I have moved to Pune, so my usual branch is Pune Station now. Please remember that.",
+    "bot> I've updated your preferred branch: Pune Station.",
+    "you> Forget that I prefer manual cars.",
+    "bot> Done - I've forgotten your preferred transmission everywhere I had stored it. I didn't have that saved, s",
+    "     o there is nothing to forget.",
+    "you> What do you remember about me?",
+    "bot> Saved preferences: preferred location = Pune Station. Past events: 2026-12-10 booked Hyundai Verna (CAR-2",
+    "     02) R-6005 for 2026-12-27 to 2026-12-29. I also keep short notes of 1 earlier conversation(s). Say 'forge",
+    "     t ...' to remove any of these.",
+    "--- session date 2026-12-20 (new process) ---",
+    "bot> Hello Nisha, welcome back to DriveEasy. How can I help you today?",
+    "you> Find me a car from 2 Jan to 4 Jan",
+    "bot> Using your usual branch Pune Station. Here are 4 options for you: CAR-401 Tata Punch, CAR-403 MG ZS EV, C",
+    "     AR-402 Kia Seltos. Which one would you like to book?",
+    "you> What did I book last time?",
+    "bot> Sorry, I can only help with DriveEasy car rentals - searching, booking, changing or cancelling cars and o",
+    "     ur rental policies. Saved preferences: preferred location = Pune Station. Past events: 2026-12-10 booked ",
+    "     Hyundai Verna (CAR-202) R-6005 for 2026-12-27 to 2026-12-29. I also keep short notes of 2 earlier convers",
+    "     ation(s). Say 'forget ...' to remove any of these."
+   ]
+  },
+  {
+   "t": "small",
+   "text": "Screenshots from BITS Prayogshala: <insert>."
+  }
+ ]
+}

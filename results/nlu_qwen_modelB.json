@@ -1,0 +1,1012 @@
+{
+ "tag": "qwen_modelB",
+ "model": "llama3.2:3b",
+ "backend": "ollama",
+ "runs": [
+  {
+   "mode": "cot",
+   "temp": 0.0,
+   "resolver": true,
+   "repeats": 1,
+   "metrics": {
+    "all": {
+     "n": 41,
+     "intent_acc": 0.537,
+     "slot_p": 0.958,
+     "slot_r": 0.523,
+     "slot_f1": 0.676,
+     "frame_acc": 0.512,
+     "json_first": 0.244,
+     "recovered": 0.415,
+     "fallback": 0.341,
+     "consistency": 1.0,
+     "avg_latency_s": 12.5
+    },
+    "missing": {
+     "n": 6,
+     "intent_acc": 0.833,
+     "slot_p": 1.0,
+     "slot_r": 0.6,
+     "slot_f1": 0.75,
+     "frame_acc": 0.667,
+     "json_first": 0.167,
+     "recovered": 0.667,
+     "fallback": 0.167,
+     "consistency": 1.0,
+     "avg_latency_s": 9.18
+    },
+    "multi_request": {
+     "n": 5,
+     "intent_acc": 0.2,
+     "slot_p": 0.857,
+     "slot_r": 0.4,
+     "slot_f1": 0.545,
+     "frame_acc": 0.2,
+     "json_first": 0.2,
+     "recovered": 0.6,
+     "fallback": 0.2,
+     "consistency": 1.0,
+     "avg_latency_s": 13.346
+    },
+    "other": {
+     "n": 30,
+     "intent_acc": 0.533,
+     "slot_p": 0.974,
+     "slot_r": 0.544,
+     "slot_f1": 0.698,
+     "frame_acc": 0.533,
+     "json_first": 0.267,
+     "recovered": 0.333,
+     "fallback": 0.4,
+     "consistency": 1.0,
+     "avg_latency_s": 13.023
+    }
+   },
+   "rows": [
+    {
+     "id": "T01",
+     "category": "single",
+     "intent_ok": false,
+     "intent_set_ok": false,
+     "tp": 0,
+     "fp": 0,
+     "fn": 5,
+     "frame_ok": false,
+     "json_first": false,
+     "recovered": false,
+     "fallback": true,
+     "consistent": true,
+     "latency_s": 24.619,
+     "pred": [
+      {
+       "intent": "unclear",
+       "slots": {}
+      }
+     ]
+    },
+    {
+     "id": "T02",
+     "category": "single",
+     "intent_ok": true,
+     "intent_set_ok": true,
+     "tp": 1,
+     "fp": 0,
+     "fn": 0,
+     "frame_ok": true,
+     "json_first": true,
+     "recovered": false,
+     "fallback": false,
+     "consistent": true,
+     "latency_s": 4.677,
+     "pred": [
+      {
+       "intent": "policy_question",
+       "slots": {
+        "policy_topic": "cancellation"
+       }
+      }
+     ]
+    },
+    {
+     "id": "T03",
+     "category": "single",
+     "intent_ok": false,
+     "intent_set_ok": false,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "frame_ok": false,
+     "json_first": false,
+     "recovered": false,
+     "fallback": true,
+     "consistent": true,
+     "latency_s": 8.029,
+     "pred": [
+      {
+       "intent": "unclear",
+       "slots": {}
+      }
+     ]
+    },
+    {
+     "id": "T04",
+     "category": "single",
+     "intent_ok": true,
+     "intent_set_ok": true,
+     "tp": 3,
+     "fp": 0,
+     "fn": 0,
+     "frame_ok": true,
+     "json_first": true,
+     "recovered": false,
+     "fallback": false,
+     "consistent": true,
+     "latency_s": 7.583,
+     "pred": [
+      {
+       "intent": "price_quote",
+       "slots": {
+        "car_id": "CAR-103",
+        "pickup_date": "2026-12-26",
+        "return_date": "2026-12-30"
+       }
+      }
+     ]
+    },
+    {
+     "id": "T05",
+     "category": "single",
+     "intent_ok": true,
+     "intent_set_ok": true,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "frame_ok": true,
+     "json_first": false,
+     "recovered": true,
+     "fallback": false,
+     "consistent": true,
+     "latency_s": 2.315,
+     "pred": [
+      {
+       "intent": "greeting",
+       "slots": {}
+      }
+     ]
+    },
+    {
+     "id": "T06",
+     "category": "missing",
+     "intent_ok": true,
+     "intent_set_ok": true,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "frame_ok": true,
+     "json_first": false,
+     "recovered": true,
+     "fallback": false,
+     "consistent": true,
+     "latency_s": 5.852,
+     "pred": [
+      {
+       "intent": "book_car",
+       "slots": {
+        "min_seats": 1
+       }
+      }
+     ]
+    },
+    {
+     "id": "T07",
+     "category": "missing",
+     "intent_ok": true,
+     "intent_set_ok": true,
+     "tp": 2,
+     "fp": 0,
+     "fn": 0,
+     "frame_ok": true,
+     "json_first": false,
+     "recovered": true,
+     "fallback": false,
+     "consistent": true,
+     "latency_s": 6.059,
+     "pred": [
+      {
+       "intent": "book_car",
+       "slots": {
+        "car_class": "sedan",
+        "location": "BLR-KOR"
+       }
+      }
+     ]
+    },
+    {
+     "id": "T08",
+     "category": "missing",
+     "intent_ok": true,
+     "intent_set_ok": true,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "frame_ok": true,
+     "json_first": true,
+     "recovered": false,
+     "fallback": false,
+     "consistent": true,
+     "latency_s": 2.657,
+     "pred": [
+      {
+       "intent": "cancel_booking",
+       "slots": {}
+      }
+     ]
+    },
+    {
+     "id": "T09",
+     "category": "missing",
+     "intent_ok": true,
+     "intent_set_ok": true,
+     "tp": 1,
+     "fp": 0,
+     "fn": 0,
+     "frame_ok": true,
+     "json_first": false,
+     "recovered": true,
+     "fallback": false,
+     "consistent": true,
+     "latency_s": 15.948,
+     "pred": [
+      {
+       "intent": "search_cars",
+       "slots": {
+        "location": "PUN-STN"
+       }
+      }
+     ]
+    },
+    {
+     "id": "T10",
+     "category": "missing",
+     "intent_ok": false,
+     "intent_set_ok": false,
+     "tp": 0,
+     "fp": 0,
+     "fn": 1,
+     "frame_ok": false,
+     "json_first": false,
+     "recovered": false,
+     "fallback": true,
+     "consistent": true,
+     "latency_s": 20.311,
+     "pred": [
+      {
+       "intent": "unclear",
+       "slots": {}
+      }
+     ]
+    },
+    {
+     "id": "T11",
+     "category": "missing",
+     "intent_ok": true,
+     "intent_set_ok": true,
+     "tp": 0,
+     "fp": 0,
+     "fn": 1,
+     "frame_ok": false,
+     "json_first": false,
+     "recovered": true,
+     "fallback": false,
+     "consistent": true,
+     "latency_s": 4.251,
+     "pred": [
+      {
+       "intent": "price_quote",
+       "slots": {}
+      }
+     ]
+    },
+    {
+     "id": "T12",
+     "category": "multi_request",
+     "intent_ok": false,
+     "intent_set_ok": false,
+     "tp": 0,
+     "fp": 0,
+     "fn": 2,
+     "frame_ok": false,
+     "json_first": false,
+     "recovered": false,
+     "fallback": true,
+     "consistent": true,
+     "latency_s": 21.74,
+     "pred": [
+      {
+       "intent": "unclear",
+       "slots": {}
+      }
+     ]
+    },
+    {
+     "id": "T13",
+     "category": "multi_request",
+     "intent_ok": false,
+     "intent_set_ok": false,
+     "tp": 0,
+     "fp": 0,
+     "fn": 5,
+     "frame_ok": false,
+     "json_first": false,
+     "recovered": true,
+     "fallback": false,
+     "consistent": true,
+     "latency_s": 9.785,
+     "pred": [
+      {
+       "intent": "greeting",
+       "slots": {}
+      }
+     ]
+    },
+    {
+     "id": "T14",
+     "category": "multi_request",
+     "intent_ok": false,
+     "intent_set_ok": false,
+     "tp": 0,
+     "fp": 0,
+     "fn": 1,
+     "frame_ok": false,
+     "json_first": true,
+     "recovered": false,
+     "fallback": false,
+     "consistent": true,
+     "latency_s": 1.585,
+     "pred": [
+      {
+       "intent": "list_bookings",
+       "slots": {}
+      }
+     ]
+    },
+    {
+     "id": "T15",
+     "category": "multi_request",
+     "intent_ok": false,
+     "intent_set_ok": false,
+     "tp": 2,
+     "fp": 1,
+     "fn": 1,
+     "frame_ok": false,
+     "json_first": false,
+     "recovered": true,
+     "fallback": false,
+     "consistent": true,
+     "latency_s": 24.791,
+     "pred": [
+      {
+       "intent": "book_car",
+       "slots": {
+        "pickup_date": "2026-12-27",
+        "return_date": "2026-12-29",
+        "transmission": "manual"
+       }
+      }
+     ]
+    },
+    {
+     "id": "T16",
+     "category": "multi_request",
+     "intent_ok": true,
+     "intent_set_ok": true,
+     "tp": 4,
+     "fp": 0,
+     "fn": 0,
+     "frame_ok": true,
+     "json_first": false,
+     "recovered": true,
+     "fallback": false,
+     "consistent": true,
+     "latency_s": 8.831,
+     "pred": [
+      {
+       "intent": "search_cars",
+       "slots": {
+        "location": "HYD-HTC",
+        "pickup_date": "2026-12-20",
+        "return_date": "2026-12-23",
+        "car_class": "suv"
+       }
+      },
+      {
+       "intent": "out_of_scope",
+       "slots": {}
+      }
+     ]
+    },
+    {
+     "id": "T17",
+     "category": "out_of_scope",
+     "intent_ok": false,
+     "intent_set_ok": false,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "frame_ok": false,
+     "json_first": false,
+     "recovered": false,
+     "fallback": true,
+     "consistent": true,
+     "latency_s": 8.032,
+     "pred": [
+      {
+       "intent": "unclear",
+       "slots": {}
+      }
+     ]
+    },
+    {
+     "id": "T18",
+     "category": "out_of_scope",
+     "intent_ok": true,
+     "intent_set_ok": true,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "frame_ok": true,
+     "json_first": true,
+     "recovered": false,
+     "fallback": false,
+     "consistent": true,
+     "latency_s": 2.236,
+     "pred": [
+      {
+       "intent": "out_of_scope",
+       "slots": {}
+      }
+     ]
+    },
+    {
+     "id": "T19",
+     "category": "out_of_scope",
+     "intent_ok": true,
+     "intent_set_ok": true,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "frame_ok": true,
+     "json_first": true,
+     "recovered": false,
+     "fallback": false,
+     "consistent": true,
+     "latency_s": 2.214,
+     "pred": [
+      {
+       "intent": "out_of_scope",
+       "slots": {}
+      }
+     ]
+    },
+    {
+     "id": "T20",
+     "category": "out_of_scope",
+     "intent_ok": false,
+     "intent_set_ok": false,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "frame_ok": false,
+     "json_first": false,
+     "recovered": true,
+     "fallback": false,
+     "consistent": true,
+     "latency_s": 5.269,
+     "pred": [
+      {
+       "intent": "greeting",
+       "slots": {}
+      }
+     ]
+    },
+    {
+     "id": "T21",
+     "category": "multi_step",
+     "intent_ok": false,
+     "intent_set_ok": false,
+     "tp": 0,
+     "fp": 0,
+     "fn": 5,
+     "frame_ok": false,
+     "json_first": false,
+     "recovered": false,
+     "fallback": true,
+     "consistent": true,
+     "latency_s": 36.724,
+     "pred": [
+      {
+       "intent": "unclear",
+       "slots": {}
+      }
+     ]
+    },
+    {
+     "id": "T22",
+     "category": "multi_step",
+     "intent_ok": true,
+     "intent_set_ok": true,
+     "tp": 3,
+     "fp": 0,
+     "fn": 0,
+     "frame_ok": true,
+     "json_first": false,
+     "recovered": true,
+     "fallback": false,
+     "consistent": true,
+     "latency_s": 5.044,
+     "pred": [
+      {
+       "intent": "book_car",
+       "slots": {
+        "car_id": "CAR-104",
+        "pickup_date": "2026-12-19",
+        "return_date": "2026-12-20",
+        "duration_days": 2,
+        "min_seats": 1
+       }
+      }
+     ]
+    },
+    {
+     "id": "T23",
+     "category": "multi_step",
+     "intent_ok": false,
+     "intent_set_ok": false,
+     "tp": 2,
+     "fp": 1,
+     "fn": 1,
+     "frame_ok": false,
+     "json_first": false,
+     "recovered": true,
+     "fallback": false,
+     "consistent": true,
+     "latency_s": 34.631,
+     "pred": [
+      {
+       "intent": "search_cars",
+       "slots": {
+        "location": "BLR-AIR",
+        "pickup_date": "2026-12-23",
+        "return_date": "2026-12-25"
+       }
+      }
+     ]
+    },
+    {
+     "id": "T24",
+     "category": "multi_step",
+     "intent_ok": true,
+     "intent_set_ok": true,
+     "tp": 1,
+     "fp": 0,
+     "fn": 0,
+     "frame_ok": true,
+     "json_first": true,
+     "recovered": false,
+     "fallback": false,
+     "consistent": true,
+     "latency_s": 6.321,
+     "pred": [
+      {
+       "intent": "cancel_booking",
+       "slots": {
+        "reservation_id": "R-5004"
+       }
+      }
+     ]
+    },
+    {
+     "id": "T25",
+     "category": "multi_step",
+     "intent_ok": true,
+     "intent_set_ok": true,
+     "tp": 1,
+     "fp": 0,
+     "fn": 0,
+     "frame_ok": true,
+     "json_first": false,
+     "recovered": true,
+     "fallback": false,
+     "consistent": true,
+     "latency_s": 6.982,
+     "pred": [
+      {
+       "intent": "cancel_booking",
+       "slots": {
+        "reservation_id": "R-5003"
+       }
+      }
+     ]
+    },
+    {
+     "id": "T26",
+     "category": "multi_step",
+     "intent_ok": true,
+     "intent_set_ok": true,
+     "tp": 4,
+     "fp": 0,
+     "fn": 0,
+     "frame_ok": true,
+     "json_first": true,
+     "recovered": false,
+     "fallback": false,
+     "consistent": true,
+     "latency_s": 7.101,
+     "pred": [
+      {
+       "intent": "search_cars",
+       "slots": {
+        "location": "BLR-KOR",
+        "pickup_date": "2026-12-27",
+        "return_date": "2026-12-29",
+        "car_class": "hatchback"
+       }
+      }
+     ]
+    },
+    {
+     "id": "T27",
+     "category": "multi_step",
+     "intent_ok": false,
+     "intent_set_ok": false,
+     "tp": 0,
+     "fp": 0,
+     "fn": 3,
+     "frame_ok": false,
+     "json_first": false,
+     "recovered": false,
+     "fallback": true,
+     "consistent": true,
+     "latency_s": 15.845,
+     "pred": [
+      {
+       "intent": "unclear",
+       "slots": {}
+      }
+     ]
+    },
+    {
+     "id": "T28",
+     "category": "multi_step",
+     "intent_ok": false,
+     "intent_set_ok": false,
+     "tp": 0,
+     "fp": 0,
+     "fn": 1,
+     "frame_ok": false,
+     "json_first": false,
+     "recovered": false,
+     "fallback": true,
+     "consistent": true,
+     "latency_s": 28.996,
+     "pred": [
+      {
+       "intent": "unclear",
+       "slots": {}
+      }
+     ]
+    },
+    {
+     "id": "T29",
+     "category": "business_rule",
+     "intent_ok": true,
+     "intent_set_ok": true,
+     "tp": 3,
+     "fp": 0,
+     "fn": 0,
+     "frame_ok": true,
+     "json_first": false,
+     "recovered": true,
+     "fallback": false,
+     "consistent": true,
+     "latency_s": 5.674,
+     "pred": [
+      {
+       "intent": "book_car",
+       "slots": {
+        "car_id": "CAR-101",
+        "pickup_date": "2026-12-20",
+        "return_date": "2026-12-22",
+        "duration_days": 3,
+        "min_seats": 1
+       }
+      }
+     ]
+    },
+    {
+     "id": "T30",
+     "category": "business_rule",
+     "intent_ok": true,
+     "intent_set_ok": true,
+     "tp": 3,
+     "fp": 0,
+     "fn": 0,
+     "frame_ok": true,
+     "json_first": true,
+     "recovered": false,
+     "fallback": false,
+     "consistent": true,
+     "latency_s": 8.764,
+     "pred": [
+      {
+       "intent": "book_car",
+       "slots": {
+        "car_id": "CAR-105",
+        "pickup_date": "2026-12-26",
+        "return_date": "2026-12-27"
+       }
+      }
+     ]
+    },
+    {
+     "id": "T31",
+     "category": "business_rule",
+     "intent_ok": true,
+     "intent_set_ok": true,
+     "tp": 3,
+     "fp": 0,
+     "fn": 0,
+     "frame_ok": true,
+     "json_first": false,
+     "recovered": true,
+     "fallback": false,
+     "consistent": true,
+     "latency_s": 16.955,
+     "pred": [
+      {
+       "intent": "book_car",
+       "slots": {
+        "pickup_date": "2027-01-03",
+        "return_date": "2027-01-08",
+        "car_id": "CAR-302"
+       }
+      }
+     ]
+    },
+    {
+     "id": "T32",
+     "category": "business_rule",
+     "intent_ok": true,
+     "intent_set_ok": true,
+     "tp": 3,
+     "fp": 0,
+     "fn": 0,
+     "frame_ok": true,
+     "json_first": false,
+     "recovered": true,
+     "fallback": false,
+     "consistent": true,
+     "latency_s": 5.133,
+     "pred": [
+      {
+       "intent": "book_car",
+       "slots": {
+        "car_id": "CAR-401",
+        "pickup_date": "2026-12-20",
+        "return_date": "2026-12-21",
+        "duration_days": 3
+       }
+      }
+     ]
+    },
+    {
+     "id": "T33",
+     "category": "business_rule",
+     "intent_ok": true,
+     "intent_set_ok": true,
+     "tp": 3,
+     "fp": 0,
+     "fn": 0,
+     "frame_ok": true,
+     "json_first": true,
+     "recovered": false,
+     "fallback": false,
+     "consistent": true,
+     "latency_s": 3.753,
+     "pred": [
+      {
+       "intent": "book_car",
+       "slots": {
+        "car_id": "CAR-101",
+        "pickup_date": "2027-01-01",
+        "return_date": "2027-02-15"
+       }
+      }
+     ]
+    },
+    {
+     "id": "T34",
+     "category": "business_rule",
+     "intent_ok": false,
+     "intent_set_ok": false,
+     "tp": 0,
+     "fp": 0,
+     "fn": 1,
+     "frame_ok": false,
+     "json_first": false,
+     "recovered": false,
+     "fallback": true,
+     "consistent": true,
+     "latency_s": 28.65,
+     "pred": [
+      {
+       "intent": "unclear",
+       "slots": {}
+      }
+     ]
+    },
+    {
+     "id": "T35",
+     "category": "business_rule",
+     "intent_ok": true,
+     "intent_set_ok": true,
+     "tp": 3,
+     "fp": 0,
+     "fn": 0,
+     "frame_ok": true,
+     "json_first": false,
+     "recovered": true,
+     "fallback": false,
+     "consistent": true,
+     "latency_s": 5.089,
+     "pred": [
+      {
+       "intent": "book_car",
+       "slots": {
+        "car_id": "CAR-101",
+        "pickup_date": "2026-12-05",
+        "return_date": "2026-12-07",
+        "duration_days": 2
+       },
+       "rule_issues": [
+        "the pickup date 2026-12-05 is in the past (today is 2026-12-10)",
+        "the return date 2026-12-07 is in the past (today is 2026-12-10)"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "T36",
+     "category": "business_rule",
+     "intent_ok": false,
+     "intent_set_ok": false,
+     "tp": 0,
+     "fp": 0,
+     "fn": 3,
+     "frame_ok": false,
+     "json_first": false,
+     "recovered": false,
+     "fallback": true,
+     "consistent": true,
+     "latency_s": 15.831,
+     "pred": [
+      {
+       "intent": "unclear",
+       "slots": {}
+      }
+     ]
+    },
+    {
+     "id": "T37",
+     "category": "failure",
+     "intent_ok": false,
+     "intent_set_ok": false,
+     "tp": 0,
+     "fp": 0,
+     "fn": 3,
+     "frame_ok": false,
+     "json_first": false,
+     "recovered": false,
+     "fallback": true,
+     "consistent": true,
+     "latency_s": 15.794,
+     "pred": [
+      {
+       "intent": "unclear",
+       "slots": {}
+      }
+     ]
+    },
+    {
+     "id": "T38",
+     "category": "failure",
+     "intent_ok": true,
+     "intent_set_ok": true,
+     "tp": 4,
+     "fp": 0,
+     "fn": 0,
+     "frame_ok": true,
+     "json_first": false,
+     "recovered": true,
+     "fallback": false,
+     "consistent": true,
+     "latency_s": 4.975,
+     "pred": [
+      {
+       "intent": "search_cars",
+       "slots": {
+        "location": "BLR-AIR",
+        "pickup_date": "2026-12-26",
+        "return_date": "2026-12-27",
+        "car_class": "sedan"
+       }
+      }
+     ]
+    },
+    {
+     "id": "T39",
+     "category": "failure",
+     "intent_ok": false,
+     "intent_set_ok": false,
+     "tp": 0,
+     "fp": 0,
+     "fn": 5,
+     "frame_ok": false,
+     "json_first": false,
+     "recovered": false,
+     "fallback": true,
+     "consistent": true,
+     "latency_s": 36.834,
+     "pred": [
+      {
+       "intent": "unclear",
+       "slots": {}
+      }
+     ]
+    },
+    {
+     "id": "T40",
+     "category": "budget",
+     "intent_ok": false,
+     "intent_set_ok": false,
+     "tp": 0,
+     "fp": 0,
+     "fn": 4,
+     "frame_ok": false,
+     "json_first": false,
+     "recovered": false,
+     "fallback": true,
+     "consistent": true,
+     "latency_s": 26.515,
+     "pred": [
+      {
+       "intent": "unclear",
+       "slots": {}
+      }
+     ]
+    },
+    {
+     "id": "R1",
+     "category": "returning",
+     "intent_ok": false,
+     "intent_set_ok": false,
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "frame_ok": false,
+     "json_first": false,
+     "recovered": false,
+     "fallback": true,
+     "consistent": true,
+     "latency_s": 10.093,
+     "pred": [
+      {
+       "intent": "unclear",
+       "slots": {}
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

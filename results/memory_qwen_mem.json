@@ -1,0 +1,1096 @@
+{
+ "tag": "qwen_mem",
+ "ltm": [
+  {
+   "method": "ranked",
+   "k": 3,
+   "hit_rate": 0.625,
+   "avg_memory_tokens": 50.6,
+   "detail": [
+    {
+     "query": "book an SUV for the weekend",
+     "hit": true,
+     "top": [
+      "preferred car class: suv",
+      "other: needs a child seat for her daughter",
+      "2026-11-28 booking: booked Honda City at Bengaluru Airport f"
+     ]
+    },
+    {
+     "query": "my complaint about the Pune car",
+     "hit": true,
+     "top": [
+      "2026-10-02 complaint: complained the Pune car was not cleane",
+      "preferred car class: suv",
+      "session 2026-10-02: Customer upset about car cleanliness in "
+     ]
+    },
+    {
+     "query": "do I need the child seat again",
+     "hit": true,
+     "top": [
+      "other: needs a child seat for her daughter",
+      "preferred car class: suv",
+      "2026-11-28 booking: booked Honda City at Bengaluru Airport f"
+     ]
+    },
+    {
+     "query": "change my Hyderabad work trip car",
+     "hit": true,
+     "top": [
+      "2026-08-12 booking: booked Hyundai Creta at Hitech City Hyde",
+      "preferred car class: suv",
+      "2026-11-11 refusal: luxury car refused: licence check failed"
+     ]
+    },
+    {
+     "query": "when should you call me back",
+     "hit": false,
+     "top": [
+      "other: needs a child seat for her daughter",
+      "preferred car class: suv",
+      "2026-11-28 booking: booked Honda City at Bengaluru Airport f"
+     ]
+    },
+    {
+     "query": "pay the same way as before",
+     "hit": false,
+     "top": [
+      "other: needs a child seat for her daughter",
+      "preferred car class: suv",
+      "2026-11-28 booking: booked Honda City at Bengaluru Airport f"
+     ]
+    },
+    {
+     "query": "what did I rent for the wedding",
+     "hit": true,
+     "top": [
+      "2026-10-20 booking: booked Toyota Innova at Koramangala for ",
+      "other: needs a child seat for her daughter",
+      "preferred car class: suv"
+     ]
+    },
+    {
+     "query": "book from my usual branch",
+     "hit": false,
+     "top": [
+      "other: needs a child seat for her daughter",
+      "preferred car class: suv",
+      "2026-11-28 booking: booked Honda City at Bengaluru Airport f"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "ranked",
+   "k": 5,
+   "hit_rate": 0.875,
+   "avg_memory_tokens": 80.4,
+   "detail": [
+    {
+     "query": "book an SUV for the weekend",
+     "hit": true,
+     "top": [
+      "preferred car class: suv",
+      "other: needs a child seat for her daughter",
+      "2026-11-28 booking: booked Honda City at Bengaluru Airport f"
+     ]
+    },
+    {
+     "query": "my complaint about the Pune car",
+     "hit": true,
+     "top": [
+      "2026-10-02 complaint: complained the Pune car was not cleane",
+      "preferred car class: suv",
+      "session 2026-10-02: Customer upset about car cleanliness in "
+     ]
+    },
+    {
+     "query": "do I need the child seat again",
+     "hit": true,
+     "top": [
+      "other: needs a child seat for her daughter",
+      "preferred car class: suv",
+      "2026-11-28 booking: booked Honda City at Bengaluru Airport f"
+     ]
+    },
+    {
+     "query": "change my Hyderabad work trip car",
+     "hit": true,
+     "top": [
+      "2026-08-12 booking: booked Hyundai Creta at Hitech City Hyde",
+      "preferred car class: suv",
+      "2026-11-11 refusal: luxury car refused: licence check failed"
+     ]
+    },
+    {
+     "query": "when should you call me back",
+     "hit": true,
+     "top": [
+      "other: needs a child seat for her daughter",
+      "preferred car class: suv",
+      "2026-11-28 booking: booked Honda City at Bengaluru Airport f"
+     ]
+    },
+    {
+     "query": "pay the same way as before",
+     "hit": false,
+     "top": [
+      "other: needs a child seat for her daughter",
+      "preferred car class: suv",
+      "2026-11-28 booking: booked Honda City at Bengaluru Airport f"
+     ]
+    },
+    {
+     "query": "what did I rent for the wedding",
+     "hit": true,
+     "top": [
+      "2026-10-20 booking: booked Toyota Innova at Koramangala for ",
+      "other: needs a child seat for her daughter",
+      "preferred car class: suv"
+     ]
+    },
+    {
+     "query": "book from my usual branch",
+     "hit": true,
+     "top": [
+      "other: needs a child seat for her daughter",
+      "preferred car class: suv",
+      "2026-11-28 booking: booked Honda City at Bengaluru Airport f"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "recency",
+   "k": 3,
+   "hit_rate": 0.0,
+   "avg_memory_tokens": 71.0,
+   "detail": [
+    {
+     "query": "book an SUV for the weekend",
+     "hit": false,
+     "top": [
+      "2026-11-28 booking: booked Honda City at Bengaluru Airport f",
+      "session 2026-11-28: Customer booked airport sedan, asked abo",
+      "2026-11-11 refusal: luxury car refused: licence check failed"
+     ]
+    },
+    {
+     "query": "my complaint about the Pune car",
+     "hit": false,
+     "top": [
+      "2026-11-28 booking: booked Honda City at Bengaluru Airport f",
+      "session 2026-11-28: Customer booked airport sedan, asked abo",
+      "2026-11-11 refusal: luxury car refused: licence check failed"
+     ]
+    },
+    {
+     "query": "do I need the child seat again",
+     "hit": false,
+     "top": [
+      "2026-11-28 booking: booked Honda City at Bengaluru Airport f",
+      "session 2026-11-28: Customer booked airport sedan, asked abo",
+      "2026-11-11 refusal: luxury car refused: licence check failed"
+     ]
+    },
+    {
+     "query": "change my Hyderabad work trip car",
+     "hit": false,
+     "top": [
+      "2026-11-28 booking: booked Honda City at Bengaluru Airport f",
+      "session 2026-11-28: Customer booked airport sedan, asked abo",
+      "2026-11-11 refusal: luxury car refused: licence check failed"
+     ]
+    },
+    {
+     "query": "when should you call me back",
+     "hit": false,
+     "top": [
+      "2026-11-28 booking: booked Honda City at Bengaluru Airport f",
+      "session 2026-11-28: Customer booked airport sedan, asked abo",
+      "2026-11-11 refusal: luxury car refused: licence check failed"
+     ]
+    },
+    {
+     "query": "pay the same way as before",
+     "hit": false,
+     "top": [
+      "2026-11-28 booking: booked Honda City at Bengaluru Airport f",
+      "session 2026-11-28: Customer booked airport sedan, asked abo",
+      "2026-11-11 refusal: luxury car refused: licence check failed"
+     ]
+    },
+    {
+     "query": "what did I rent for the wedding",
+     "hit": false,
+     "top": [
+      "2026-11-28 booking: booked Honda City at Bengaluru Airport f",
+      "session 2026-11-28: Customer booked airport sedan, asked abo",
+      "2026-11-11 refusal: luxury car refused: licence check failed"
+     ]
+    },
+    {
+     "query": "book from my usual branch",
+     "hit": false,
+     "top": [
+      "2026-11-28 booking: booked Honda City at Bengaluru Airport f",
+      "session 2026-11-28: Customer booked airport sedan, asked abo",
+      "2026-11-11 refusal: luxury car refused: licence check failed"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "recency",
+   "k": 5,
+   "hit_rate": 0.375,
+   "avg_memory_tokens": 114.0,
+   "detail": [
+    {
+     "query": "book an SUV for the weekend",
+     "hit": false,
+     "top": [
+      "2026-11-28 booking: booked Honda City at Bengaluru Airport f",
+      "session 2026-11-28: Customer booked airport sedan, asked abo",
+      "2026-11-11 refusal: luxury car refused: licence check failed"
+     ]
+    },
+    {
+     "query": "my complaint about the Pune car",
+     "hit": false,
+     "top": [
+      "2026-11-28 booking: booked Honda City at Bengaluru Airport f",
+      "session 2026-11-28: Customer booked airport sedan, asked abo",
+      "2026-11-11 refusal: luxury car refused: licence check failed"
+     ]
+    },
+    {
+     "query": "do I need the child seat again",
+     "hit": true,
+     "top": [
+      "2026-11-28 booking: booked Honda City at Bengaluru Airport f",
+      "session 2026-11-28: Customer booked airport sedan, asked abo",
+      "2026-11-11 refusal: luxury car refused: licence check failed"
+     ]
+    },
+    {
+     "query": "change my Hyderabad work trip car",
+     "hit": false,
+     "top": [
+      "2026-11-28 booking: booked Honda City at Bengaluru Airport f",
+      "session 2026-11-28: Customer booked airport sedan, asked abo",
+      "2026-11-11 refusal: luxury car refused: licence check failed"
+     ]
+    },
+    {
+     "query": "when should you call me back",
+     "hit": false,
+     "top": [
+      "2026-11-28 booking: booked Honda City at Bengaluru Airport f",
+      "session 2026-11-28: Customer booked airport sedan, asked abo",
+      "2026-11-11 refusal: luxury car refused: licence check failed"
+     ]
+    },
+    {
+     "query": "pay the same way as before",
+     "hit": false,
+     "top": [
+      "2026-11-28 booking: booked Honda City at Bengaluru Airport f",
+      "session 2026-11-28: Customer booked airport sedan, asked abo",
+      "2026-11-11 refusal: luxury car refused: licence check failed"
+     ]
+    },
+    {
+     "query": "what did I rent for the wedding",
+     "hit": true,
+     "top": [
+      "2026-11-28 booking: booked Honda City at Bengaluru Airport f",
+      "session 2026-11-28: Customer booked airport sedan, asked abo",
+      "2026-11-11 refusal: luxury car refused: licence check failed"
+     ]
+    },
+    {
+     "query": "book from my usual branch",
+     "hit": true,
+     "top": [
+      "2026-11-28 booking: booked Honda City at Bengaluru Airport f",
+      "session 2026-11-28: Customer booked airport sedan, asked abo",
+      "2026-11-11 refusal: luxury car refused: licence check failed"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "all",
+   "k": "all",
+   "hit_rate": 1.0,
+   "avg_memory_tokens": 258.0,
+   "detail": [
+    {
+     "query": "book an SUV for the weekend",
+     "hit": true,
+     "top": [
+      "2026-11-28 booking: booked Honda City at Bengaluru Airport f",
+      "session 2026-11-28: Customer booked airport sedan, asked abo",
+      "2026-11-11 refusal: luxury car refused: licence check failed"
+     ]
+    },
+    {
+     "query": "my complaint about the Pune car",
+     "hit": true,
+     "top": [
+      "2026-11-28 booking: booked Honda City at Bengaluru Airport f",
+      "session 2026-11-28: Customer booked airport sedan, asked abo",
+      "2026-11-11 refusal: luxury car refused: licence check failed"
+     ]
+    },
+    {
+     "query": "do I need the child seat again",
+     "hit": true,
+     "top": [
+      "2026-11-28 booking: booked Honda City at Bengaluru Airport f",
+      "session 2026-11-28: Customer booked airport sedan, asked abo",
+      "2026-11-11 refusal: luxury car refused: licence check failed"
+     ]
+    },
+    {
+     "query": "change my Hyderabad work trip car",
+     "hit": true,
+     "top": [
+      "2026-11-28 booking: booked Honda City at Bengaluru Airport f",
+      "session 2026-11-28: Customer booked airport sedan, asked abo",
+      "2026-11-11 refusal: luxury car refused: licence check failed"
+     ]
+    },
+    {
+     "query": "when should you call me back",
+     "hit": true,
+     "top": [
+      "2026-11-28 booking: booked Honda City at Bengaluru Airport f",
+      "session 2026-11-28: Customer booked airport sedan, asked abo",
+      "2026-11-11 refusal: luxury car refused: licence check failed"
+     ]
+    },
+    {
+     "query": "pay the same way as before",
+     "hit": true,
+     "top": [
+      "2026-11-28 booking: booked Honda City at Bengaluru Airport f",
+      "session 2026-11-28: Customer booked airport sedan, asked abo",
+      "2026-11-11 refusal: luxury car refused: licence check failed"
+     ]
+    },
+    {
+     "query": "what did I rent for the wedding",
+     "hit": true,
+     "top": [
+      "2026-11-28 booking: booked Honda City at Bengaluru Airport f",
+      "session 2026-11-28: Customer booked airport sedan, asked abo",
+      "2026-11-11 refusal: luxury car refused: licence check failed"
+     ]
+    },
+    {
+     "query": "book from my usual branch",
+     "hit": true,
+     "top": [
+      "2026-11-28 booking: booked Honda City at Bengaluru Airport f",
+      "session 2026-11-28: Customer booked airport sedan, asked abo",
+      "2026-11-11 refusal: luxury car refused: licence check failed"
+     ]
+    }
+   ]
+  }
+ ],
+ "model": "qwen2.5:3b-instruct",
+ "stm": [
+  {
+   "strategy": "window",
+   "window": 2,
+   "avg_stm_tokens": 93.4,
+   "max_stm_tokens": 136,
+   "probes_kept_at_end": {
+    "trip to Mysore": false,
+    "6 people": false,
+    "Koramangala": true,
+    "CAR-203": false,
+    "dates 27-29 Dec": false
+   },
+   "n_kept": 1,
+   "per_turn": [
+    {
+     "turn": 1,
+     "stm_tokens": 66,
+     "kept": {
+      "trip to Mysore": true,
+      "6 people": false,
+      "Koramangala": false,
+      "CAR-203": false,
+      "dates 27-29 Dec": false
+     }
+    },
+    {
+     "turn": 2,
+     "stm_tokens": 104,
+     "kept": {
+      "trip to Mysore": true,
+      "6 people": true,
+      "Koramangala": true,
+      "CAR-203": false,
+      "dates 27-29 Dec": false
+     }
+    },
+    {
+     "turn": 3,
+     "stm_tokens": 136,
+     "kept": {
+      "trip to Mysore": false,
+      "6 people": true,
+      "Koramangala": true,
+      "CAR-203": true,
+      "dates 27-29 Dec": true
+     }
+    },
+    {
+     "turn": 4,
+     "stm_tokens": 99,
+     "kept": {
+      "trip to Mysore": false,
+      "6 people": false,
+      "Koramangala": true,
+      "CAR-203": true,
+      "dates 27-29 Dec": true
+     }
+    },
+    {
+     "turn": 5,
+     "stm_tokens": 88,
+     "kept": {
+      "trip to Mysore": false,
+      "6 people": false,
+      "Koramangala": false,
+      "CAR-203": false,
+      "dates 27-29 Dec": false
+     }
+    },
+    {
+     "turn": 6,
+     "stm_tokens": 127,
+     "kept": {
+      "trip to Mysore": false,
+      "6 people": false,
+      "Koramangala": false,
+      "CAR-203": false,
+      "dates 27-29 Dec": false
+     }
+    },
+    {
+     "turn": 7,
+     "stm_tokens": 129,
+     "kept": {
+      "trip to Mysore": false,
+      "6 people": false,
+      "Koramangala": false,
+      "CAR-203": false,
+      "dates 27-29 Dec": false
+     }
+    },
+    {
+     "turn": 8,
+     "stm_tokens": 94,
+     "kept": {
+      "trip to Mysore": false,
+      "6 people": false,
+      "Koramangala": false,
+      "CAR-203": false,
+      "dates 27-29 Dec": false
+     }
+    },
+    {
+     "turn": 9,
+     "stm_tokens": 87,
+     "kept": {
+      "trip to Mysore": false,
+      "6 people": false,
+      "Koramangala": false,
+      "CAR-203": false,
+      "dates 27-29 Dec": false
+     }
+    },
+    {
+     "turn": 10,
+     "stm_tokens": 91,
+     "kept": {
+      "trip to Mysore": false,
+      "6 people": false,
+      "Koramangala": false,
+      "CAR-203": true,
+      "dates 27-29 Dec": true
+     }
+    },
+    {
+     "turn": 11,
+     "stm_tokens": 79,
+     "kept": {
+      "trip to Mysore": false,
+      "6 people": false,
+      "Koramangala": true,
+      "CAR-203": true,
+      "dates 27-29 Dec": true
+     }
+    },
+    {
+     "turn": 12,
+     "stm_tokens": 62,
+     "kept": {
+      "trip to Mysore": false,
+      "6 people": false,
+      "Koramangala": true,
+      "CAR-203": true,
+      "dates 27-29 Dec": true
+     }
+    },
+    {
+     "turn": 13,
+     "stm_tokens": 60,
+     "kept": {
+      "trip to Mysore": false,
+      "6 people": false,
+      "Koramangala": true,
+      "CAR-203": false,
+      "dates 27-29 Dec": false
+     }
+    },
+    {
+     "turn": 14,
+     "stm_tokens": 86,
+     "kept": {
+      "trip to Mysore": false,
+      "6 people": false,
+      "Koramangala": true,
+      "CAR-203": false,
+      "dates 27-29 Dec": false
+     }
+    }
+   ],
+   "run_id": "20261210T221708-f413ad",
+   "summary_call_tokens": 0
+  },
+  {
+   "strategy": "window",
+   "window": 4,
+   "avg_stm_tokens": 188.4,
+   "max_stm_tokens": 296,
+   "probes_kept_at_end": {
+    "trip to Mysore": false,
+    "6 people": false,
+    "Koramangala": true,
+    "CAR-203": true,
+    "dates 27-29 Dec": true
+   },
+   "n_kept": 3,
+   "per_turn": [
+    {
+     "turn": 1,
+     "stm_tokens": 66,
+     "kept": {
+      "trip to Mysore": true,
+      "6 people": false,
+      "Koramangala": false,
+      "CAR-203": false,
+      "dates 27-29 Dec": false
+     }
+    },
+    {
+     "turn": 2,
+     "stm_tokens": 127,
+     "kept": {
+      "trip to Mysore": true,
+      "6 people": true,
+      "Koramangala": true,
+      "CAR-203": false,
+      "dates 27-29 Dec": false
+     }
+    },
+    {
+     "turn": 3,
+     "stm_tokens": 238,
+     "kept": {
+      "trip to Mysore": true,
+      "6 people": true,
+      "Koramangala": true,
+      "CAR-203": true,
+      "dates 27-29 Dec": true
+     }
+    },
+    {
+     "turn": 4,
+     "stm_tokens": 275,
+     "kept": {
+      "trip to Mysore": true,
+      "6 people": true,
+      "Koramangala": true,
+      "CAR-203": true,
+      "dates 27-29 Dec": true
+     }
+    },
+    {
+     "turn": 5,
+     "stm_tokens": 296,
+     "kept": {
+      "trip to Mysore": false,
+      "6 people": true,
+      "Koramangala": true,
+      "CAR-203": true,
+      "dates 27-29 Dec": true
+     }
+    },
+    {
+     "turn": 6,
+     "stm_tokens": 262,
+     "kept": {
+      "trip to Mysore": false,
+      "6 people": false,
+      "Koramangala": true,
+      "CAR-203": true,
+      "dates 27-29 Dec": true
+     }
+    },
+    {
+     "turn": 7,
+     "stm_tokens": 217,
+     "kept": {
+      "trip to Mysore": false,
+      "6 people": false,
+      "Koramangala": false,
+      "CAR-203": false,
+      "dates 27-29 Dec": false
+     }
+    },
+    {
+     "turn": 8,
+     "stm_tokens": 185,
+     "kept": {
+      "trip to Mysore": false,
+      "6 people": false,
+      "Koramangala": false,
+      "CAR-203": false,
+      "dates 27-29 Dec": false
+     }
+    },
+    {
+     "turn": 9,
+     "stm_tokens": 180,
+     "kept": {
+      "trip to Mysore": false,
+      "6 people": false,
+      "Koramangala": false,
+      "CAR-203": false,
+      "dates 27-29 Dec": false
+     }
+    },
+    {
+     "turn": 10,
+     "stm_tokens": 185,
+     "kept": {
+      "trip to Mysore": false,
+      "6 people": false,
+      "Koramangala": false,
+      "CAR-203": true,
+      "dates 27-29 Dec": true
+     }
+    },
+    {
+     "turn": 11,
+     "stm_tokens": 166,
+     "kept": {
+      "trip to Mysore": false,
+      "6 people": false,
+      "Koramangala": true,
+      "CAR-203": true,
+      "dates 27-29 Dec": true
+     }
+    },
+    {
+     "turn": 12,
+     "stm_tokens": 153,
+     "kept": {
+      "trip to Mysore": false,
+      "6 people": false,
+      "Koramangala": true,
+      "CAR-203": true,
+      "dates 27-29 Dec": true
+     }
+    },
+    {
+     "turn": 13,
+     "stm_tokens": 139,
+     "kept": {
+      "trip to Mysore": false,
+      "6 people": false,
+      "Koramangala": true,
+      "CAR-203": true,
+      "dates 27-29 Dec": true
+     }
+    },
+    {
+     "turn": 14,
+     "stm_tokens": 148,
+     "kept": {
+      "trip to Mysore": false,
+      "6 people": false,
+      "Koramangala": true,
+      "CAR-203": true,
+      "dates 27-29 Dec": true
+     }
+    }
+   ],
+   "run_id": "20261210T221708-f413ad",
+   "summary_call_tokens": 0
+  },
+  {
+   "strategy": "window",
+   "window": 6,
+   "avg_stm_tokens": 268.1,
+   "max_stm_tokens": 389,
+   "probes_kept_at_end": {
+    "trip to Mysore": false,
+    "6 people": false,
+    "Koramangala": true,
+    "CAR-203": true,
+    "dates 27-29 Dec": true
+   },
+   "n_kept": 3,
+   "per_turn": [
+    {
+     "turn": 1,
+     "stm_tokens": 66,
+     "kept": {
+      "trip to Mysore": true,
+      "6 people": false,
+      "Koramangala": false,
+      "CAR-203": false,
+      "dates 27-29 Dec": false
+     }
+    },
+    {
+     "turn": 2,
+     "stm_tokens": 127,
+     "kept": {
+      "trip to Mysore": true,
+      "6 people": true,
+      "Koramangala": true,
+      "CAR-203": false,
+      "dates 27-29 Dec": false
+     }
+    },
+    {
+     "turn": 3,
+     "stm_tokens": 238,
+     "kept": {
+      "trip to Mysore": true,
+      "6 people": true,
+      "Koramangala": true,
+      "CAR-203": true,
+      "dates 27-29 Dec": true
+     }
+    },
+    {
+     "turn": 4,
+     "stm_tokens": 298,
+     "kept": {
+      "trip to Mysore": true,
+      "6 people": true,
+      "Koramangala": true,
+      "CAR-203": true,
+      "dates 27-29 Dec": true
+     }
+    },
+    {
+     "turn": 5,
+     "stm_tokens": 362,
+     "kept": {
+      "trip to Mysore": true,
+      "6 people": true,
+      "Koramangala": true,
+      "CAR-203": true,
+      "dates 27-29 Dec": true
+     }
+    },
+    {
+     "turn": 6,
+     "stm_tokens": 366,
+     "kept": {
+      "trip to Mysore": true,
+      "6 people": true,
+      "Koramangala": true,
+      "CAR-203": true,
+      "dates 27-29 Dec": true
+     }
+    },
+    {
+     "turn": 7,
+     "stm_tokens": 389,
+     "kept": {
+      "trip to Mysore": false,
+      "6 people": true,
+      "Koramangala": true,
+      "CAR-203": true,
+      "dates 27-29 Dec": true
+     }
+    },
+    {
+     "turn": 8,
+     "stm_tokens": 356,
+     "kept": {
+      "trip to Mysore": false,
+      "6 people": false,
+      "Koramangala": true,
+      "CAR-203": true,
+      "dates 27-29 Dec": true
+     }
+    },
+    {
+     "turn": 9,
+     "stm_tokens": 304,
+     "kept": {
+      "trip to Mysore": false,
+      "6 people": false,
+      "Koramangala": false,
+      "CAR-203": false,
+      "dates 27-29 Dec": false
+     }
+    },
+    {
+     "turn": 10,
+     "stm_tokens": 276,
+     "kept": {
+      "trip to Mysore": false,
+      "6 people": false,
+      "Koramangala": false,
+      "CAR-203": true,
+      "dates 27-29 Dec": true
+     }
+    },
+    {
+     "turn": 11,
+     "stm_tokens": 259,
+     "kept": {
+      "trip to Mysore": false,
+      "6 people": false,
+      "Koramangala": true,
+      "CAR-203": true,
+      "dates 27-29 Dec": true
+     }
+    },
+    {
+     "turn": 12,
+     "stm_tokens": 247,
+     "kept": {
+      "trip to Mysore": false,
+      "6 people": false,
+      "Koramangala": true,
+      "CAR-203": true,
+      "dates 27-29 Dec": true
+     }
+    },
+    {
+     "turn": 13,
+     "stm_tokens": 226,
+     "kept": {
+      "trip to Mysore": false,
+      "6 people": false,
+      "Koramangala": true,
+      "CAR-203": true,
+      "dates 27-29 Dec": true
+     }
+    },
+    {
+     "turn": 14,
+     "stm_tokens": 239,
+     "kept": {
+      "trip to Mysore": false,
+      "6 people": false,
+      "Koramangala": true,
+      "CAR-203": true,
+      "dates 27-29 Dec": true
+     }
+    }
+   ],
+   "run_id": "20261210T221708-f413ad",
+   "summary_call_tokens": 0
+  },
+  {
+   "strategy": "summary_window",
+   "window": 4,
+   "avg_stm_tokens": 239.6,
+   "max_stm_tokens": 377,
+   "probes_kept_at_end": {
+    "trip to Mysore": false,
+    "6 people": false,
+    "Koramangala": true,
+    "CAR-203": true,
+    "dates 27-29 Dec": true
+   },
+   "n_kept": 3,
+   "per_turn": [
+    {
+     "turn": 1,
+     "stm_tokens": 66,
+     "kept": {
+      "trip to Mysore": true,
+      "6 people": false,
+      "Koramangala": false,
+      "CAR-203": false,
+      "dates 27-29 Dec": false
+     }
+    },
+    {
+     "turn": 2,
+     "stm_tokens": 127,
+     "kept": {
+      "trip to Mysore": true,
+      "6 people": true,
+      "Koramangala": true,
+      "CAR-203": false,
+      "dates 27-29 Dec": false
+     }
+    },
+    {
+     "turn": 3,
+     "stm_tokens": 238,
+     "kept": {
+      "trip to Mysore": true,
+      "6 people": true,
+      "Koramangala": true,
+      "CAR-203": true,
+      "dates 27-29 Dec": true
+     }
+    },
+    {
+     "turn": 4,
+     "stm_tokens": 374,
+     "kept": {
+      "trip to Mysore": true,
+      "6 people": true,
+      "Koramangala": true,
+      "CAR-203": true,
+      "dates 27-29 Dec": true
+     }
+    },
+    {
+     "turn": 5,
+     "stm_tokens": 377,
+     "kept": {
+      "trip to Mysore": false,
+      "6 people": true,
+      "Koramangala": true,
+      "CAR-203": true,
+      "dates 27-29 Dec": true
+     }
+    },
+    {
+     "turn": 6,
+     "stm_tokens": 349,
+     "kept": {
+      "trip to Mysore": false,
+      "6 people": true,
+      "Koramangala": true,
+      "CAR-203": true,
+      "dates 27-29 Dec": true
+     }
+    },
+    {
+     "turn": 7,
+     "stm_tokens": 263,
+     "kept": {
+      "trip to Mysore": false,
+      "6 people": false,
+      "Koramangala": true,
+      "CAR-203": true,
+      "dates 27-29 Dec": true
+     }
+    },
+    {
+     "turn": 8,
+     "stm_tokens": 235,
+     "kept": {
+      "trip to Mysore": false,
+      "6 people": false,
+      "Koramangala": true,
+      "CAR-203": false,
+      "dates 27-29 Dec": true
+     }
+    },
+    {
+     "turn": 9,
+     "stm_tokens": 238,
+     "kept": {
+      "trip to Mysore": false,
+      "6 people": false,
+      "Koramangala": true,
+      "CAR-203": false,
+      "dates 27-29 Dec": true
+     }
+    },
+    {
+     "turn": 10,
+     "stm_tokens": 243,
+     "kept": {
+      "trip to Mysore": false,
+      "6 people": false,
+      "Koramangala": true,
+      "CAR-203": true,
+      "dates 27-29 Dec": true
+     }
+    },
+    {
+     "turn": 11,
+     "stm_tokens": 235,
+     "kept": {
+      "trip to Mysore": false,
+      "6 people": false,
+      "Koramangala": true,
+      "CAR-203": true,
+      "dates 27-29 Dec": true
+     }
+    },
+    {
+     "turn": 12,
+     "stm_tokens": 220,
+     "kept": {
+      "trip to Mysore": false,
+      "6 people": false,
+      "Koramangala": true,
+      "CAR-203": true,
+      "dates 27-29 Dec": true
+     }
+    },
+    {
+     "turn": 13,
+     "stm_tokens": 195,
+     "kept": {
+      "trip to Mysore": false,
+      "6 people": false,
+      "Koramangala": true,
+      "CAR-203": true,
+      "dates 27-29 Dec": true
+     }
+    },
+    {
+     "turn": 14,
+     "stm_tokens": 195,
+     "kept": {
+      "trip to Mysore": false,
+      "6 people": false,
+      "Koramangala": true,
+      "CAR-203": true,
+      "dates 27-29 Dec": true
+     }
+    }
+   ],
+   "run_id": "20261210T221708-f413ad",
+   "summary_call_tokens": 3944
+  }
+ ]
+}

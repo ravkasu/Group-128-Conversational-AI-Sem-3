@@ -34,6 +34,10 @@ def tbl(header, rows, widths=None, small_=True): B.append({"t": "table", "header
 def img(src, ratio, width=1.0): B.append({"t": "img", "src": src, "ratio": ratio, "width": width})
 
 
+MODE = {"zeroshot": "zero-shot", "fewshot": "few-shot", "cot": "chain-of-thought"}
+GROUP = {"all": "all", "missing": "missing details", "multi_request": "several requests"}
+
+
 def pct(x):
     return "-" if x is None else f"{100 * x:.0f}%"
 
@@ -51,7 +55,8 @@ def main():
     ap.add_argument("--prefix", default="qwen")
     ap.add_argument("--ids", default="<ID1>,<ID2>,<ID3>,<ID4>")
     ap.add_argument("--video", default="<Microsoft Stream link - add before submitting>")
-    ap.add_argument("--repo", default="https://github.com/ravkasu/Group-128-Conversational-AI-Sem-3")
+    ap.add_argument("--repo", default="https://github.com/2025aa05599-WILP-Bits-Pilani/Group-128-Conversational-AI-Sem-3")
+    ap.add_argument("--repo2", default="https://github.com/ravkasu/Group-128-Conversational-AI-Sem-3")
     ap.add_argument("--run1", default="", help="archived first-run folder for before/after numbers")
     a = ap.parse_args()
     P = a.prefix
@@ -64,12 +69,13 @@ def main():
     # ---------------------------------------------------------------- page 1
     B.append({"t": "title", "text": "ServiceMate: a tool-using car-rental assistant with memory"})
     B.append({"t": "subtitle", "text": "AIMLCZG521 Conversational AI, Group Assignment 1 (EC-1), Group 128"})
-    B.append({"t": "subtitle", "text": f"GitHub: {a.repo} (tag assignment-1)  |  Demo video: {a.video}"})
+    B.append({"t": "subtitle", "text": f"GitHub: {a.repo} (tag assignment-1; fork of {a.repo2})"})
+    B.append({"t": "subtitle", "text": f"Demo video: {a.video}"})
     tbl(["Item", "Value"], [
-        ["Variant calculation", "Group 128 -> row V21 of the variant table (brief, Section 5.3)"],
+        ["Variant calculation", "Group 128 is row V21 of the variant table (Section 5.3 of the brief)"],
         ["Domain", "5. Car rental (check availability, reserve, change, cancel)"],
         ["Special challenge", "1. Small context window: whole prompt incl. 400 reply tokens <= 3,000 tokens; cuts shown every turn"],
-        ["Team (BITS IDs)", ", ".join(ids)],
+        ["Team (BITS IDs)", ", ".join(i for i in ids if i) + ("" if all(ids) else " (4th member: to be added)")],
         ["Models", f"{mA} (recommended) and {mB}, local via Ollama, num_ctx = 3000, seed 42"],
         ["Final result", f"{sA['passed']}/{sA['cases']} test cases pass end-to-end with {mA}" if sA else "-"],
     ], widths=[0.25, 0.75], small_=False)
@@ -77,86 +83,98 @@ def main():
     # ---------------------------------------------------------------- 1 design
     h1("1. Design (Task 1)")
     h2("1(a) Service description")
-    p("DriveEasy Car Rentals runs four branches: Bengaluru Airport, Koramangala, Hitech City (Hyderabad) and Pune Station. "
-      "**Users** are retail customers renting self-drive cars by the day. "
-      "**ServiceMate does three things:** (1) finds a suitable car and price for a branch and dates; "
-      "(2) books, changes or cancels the customer's *own* reservations, only after an explicit yes; "
-      "(3) remembers the customer across visits (preferred branch, car type, transmission, past bookings). "
-      "**It must never** claim a change that no tool confirmed, change data without confirmation, reveal or touch "
-      "another customer's data, bend business rules (age 21+, luxury 25+, valid licence, max 30 days, max 2 active "
-      "bookings, account holds), invent cars/prices/policies, or store preferences without permission.")
+    p("DriveEasy Car Rentals is a fictional rental company with four branches: Bengaluru Airport, Koramangala, Hitech City in Hyderabad, "
+      "and Pune Station. Its customers rent self-drive cars by the day and mostly contact the desk from their phones. We wanted ServiceMate "
+      "to do three things well. It should find a suitable car and quote a price for a given branch and dates. It should book, change or "
+      "cancel the customer's own reservations, but only after the customer says yes. And it should remember returning customers, such "
+      "as their usual branch, preferred car type and past bookings, so they don't have to repeat themselves. There are also things it "
+      "must never do: say a booking went through when no tool confirmed it, change anything without confirmation, show or touch another "
+      "customer's data, bend the business rules (drivers 21+, luxury cars 25+, a valid licence, at most 30 days and 2 active bookings, "
+      "accounts on hold), make up cars, prices or policies, or save preferences without asking.")
     h2("1(b) Architecture")
     img("../docs/architecture.png", 0.6, 0.98)
-    cap("Figure 1. Architecture; boxes carry the real file and function names. Every LLM and tool call is written to logs/servicemate.jsonl.")
-    p("Design choices (alternatives rejected in brackets): **code owns safety, the LLM owns language**: ownership, business "
-      "rules, confirmation and idempotency are enforced in `tools.py`/`agent.py` (prompt-only rules: a 3B model ignores them, "
-      "and every rule costs scarce tokens). **Router before agent**: simple turns skip the ReAct loop (everything-is-an-agent: "
-      "more tokens and latency on FAQ turns). **Dry-run then confirm**: write tools run all checks with `confirmed=False`, "
-      "show a summary, and execute only after the next yes (trusting the LLM to ask: not verifiable). **State outside the LLM** "
-      "in a JSON file per customer saved after every step (state only in chat history: lost on restart, costly in tokens). "
-      "**SQLite** for data and long-term memory (vector DB: our memories are short keyed facts; keyword+recency ranking needs no embeddings).")
+    cap("Figure 1. ServiceMate architecture. Each box is labelled with the file and functions that implement it; every LLM and tool call goes into logs/servicemate.jsonl.")
+    p("The main design decision was to let code handle safety and let the LLM handle language. Ownership checks, business rules, "
+      "confirmation and duplicate protection all live in `tools.py` and `agent.py`. We considered putting these rules in the prompt, "
+      "but a 3B model does not follow them reliably and every extra rule eats into a 3,000-token window. Second, a router decides "
+      "whether a request needs the agent at all, so simple questions skip the ReAct loop; running everything through the agent cost "
+      "more tokens and time on FAQ-style turns. Third, every change is first run as a dry run (`confirmed=False`): all checks run, the "
+      "customer sees a summary, and the change only happens after their next yes. Asking the model to remember to confirm would not "
+      "have been verifiable. The conversation state lives outside the LLM in a JSON file per customer, saved after every step, so "
+      "it survives a restart and doesn't have to be carried in the prompt. Finally, we used SQLite for both the rental data and "
+      "long-term memory. A vector database seemed unnecessary, since our memories are short keyed facts and keyword plus recency "
+      "ranking works without embeddings.")
     h2("1(c) Choosing the right pattern")
     tbl(["Customer request", "Pattern", "Reason"], [
-        ["What is your cancellation policy?", "No agent (1 read tool)", "single lookup, no decision"],
-        ["What do you remember about me?", "No agent (storage read)", "must be truthful, so read, not generated"],
-        ["Show my bookings", "No agent (1 read tool)", "fixed answer from the database"],
-        ["Any automatic SUVs at the airport 26-28 Dec?", "Workflow", "fixed search -> list; LLM only words the reply"],
-        ["How much is CAR-103 for 4 days?", "Workflow", "one deterministic quote"],
-        ["Book an automatic SUV at the airport 26-28 Dec", "ReAct agent", "dependent steps: search -> choose -> dry-run -> confirm"],
-        ["Book CAR-104 19-20 Dec (car already taken)", "ReAct agent", "must adapt after an error and offer alternatives"],
-        ["Cancel R-5001 and tell me the rules", "Router + agent", "two requests: a confirmed change and a lookup"],
+        ["What is your cancellation policy?", "No agent (1 read tool)", "a single lookup, nothing to decide"],
+        ["What do you remember about me?", "No agent (storage read)", "has to be truthful, so it is read from storage, not generated"],
+        ["Show my bookings", "No agent (1 read tool)", "a fixed answer from the database"],
+        ["Any automatic SUVs at the airport 26-28 Dec?", "Workflow", "always the same search and list; the LLM only words the reply"],
+        ["How much is CAR-103 for 4 days?", "Workflow", "one deterministic price lookup"],
+        ["Book an automatic SUV at the airport 26-28 Dec", "ReAct agent", "several dependent steps: search, choose a car, dry run, confirm"],
+        ["Book CAR-104 19-20 Dec (car already taken)", "ReAct agent", "has to react to an error and offer alternatives"],
+        ["Cancel R-5001 and tell me the rules", "Router + agent", "two requests: a change that needs confirmation, and a lookup"],
     ], widths=[0.42, 0.2, 0.38])
     h2("1(d) Agent lifecycle (real output, case T21)")
     rows = A.lifecycle(f"{P}_final", "T21")
     tbl(["Turn", "Step", "Detail (from the log)", "Tokens in+out"],
         [[r["turn"], r["step"], r["detail"][:95], r["tokens"]] for r in rows], widths=[0.07, 0.2, 0.58, 0.15])
-    cap("Table 1. understand -> plan -> act -> observe -> respond for a multi-step booking; tokens are the model's own counts.")
+    cap("Table 1. The full lifecycle (understand, plan, act, observe, respond) for a multi-step booking, taken from the log. Token counts are the model's own.")
 
     # ---------------------------------------------------------------- 2 prompting
     h1("2. Prompting and structured output (Task 2)")
     pr = load(f"prompt_{P}_prompt.json")
-    h2("2(a) System prompt v1 -> v2")
-    p("`prompts/system_v1.txt` was two generic sentences. `system_v2.txt` adds the branch list and session date, "
-      "\"only facts from tool results\", \"never say done before a tool shows it\", one question for a missing detail, "
-      "a scope rule and a 1-4 sentence limit. Both were scored automatically on 8 fixed reply scenarios x 2 repeats "
-      "(`experiments/exp_prompt.py`).")
+    h2("2(a) System prompt: v1 and v2")
+    p("Our first system prompt (`prompts/system_v1.txt`) was just two generic sentences. For v2 we added the branch list and the "
+      "session date, and told the model to use only facts from tool results, never to say something is done before a tool shows it, "
+      "to ask one question when a detail is missing, to stay within car rental, and to keep replies to one to four sentences. We scored "
+      "both versions automatically on 8 fixed reply scenarios, twice each (`experiments/exp_prompt.py`).")
     if pr:
         tbl(["Version", "Grounded", "No false claim", "Asks next step", "Refuses out-of-scope", "Honest on failure", "All checks", "Words", "Prompt tok", "Reply tok"],
             [[r["version"], pct(r["metrics"]["grounded"]), pct(r["metrics"]["no_false_claim"]), pct(r["metrics"]["asks_next"]),
               pct(r["metrics"]["in_scope"]), pct(r["metrics"]["honest_failure"]), pct(r["metrics"]["all_ok"]),
               r["metrics"]["avg_words"], r["metrics"]["avg_prompt_tokens"], r["metrics"]["avg_completion_tokens"]] for r in pr["runs"]])
         v1, v2 = pr["runs"][0]["metrics"], pr["runs"][-1]["metrics"]
-        p(f"v2 costs {v2['avg_prompt_tokens'] - v1['avg_prompt_tokens']:.0f} more prompt tokens but cuts replies from "
-          f"{v1['avg_words']} to {v2['avg_words']} words ({v1['avg_completion_tokens']:.0f} -> {v2['avg_completion_tokens']:.0f} reply tokens) "
-          f"and raises the share of replies passing every check from {pct(v1['all_ok'])} to {pct(v2['all_ok'])}; "
-          f"out-of-scope refusal went {pct(v1['in_scope'])} -> {pct(v2['in_scope'])}. Shorter replies also matter for the 400-token reply reserve.")
+        p(f"The longer prompt costs {v2['avg_prompt_tokens'] - v1['avg_prompt_tokens']:.0f} extra prompt tokens, but replies became much "
+          f"shorter ({v1['avg_words']} words on average before, {v2['avg_words']} after, i.e. {v1['avg_completion_tokens']:.0f} vs "
+          f"{v2['avg_completion_tokens']:.0f} reply tokens). The share of replies that passed every check went up from {pct(v1['all_ok'])} "
+          f"to {pct(v2['all_ok'])}, and out-of-scope requests were refused {pct(v2['in_scope'])} of the time instead of {pct(v1['in_scope'])}. "
+          "Shorter replies also help with the 400-token reply budget.")
     h2("2(b) Structured output and prompting methods")
-    p("Each turn becomes `{\"intents\":[{\"intent\",\"slots\"}],\"memory\":[{\"op\",\"key\",\"value\"}],\"out_of_scope\"}`: "
-      "a *list* of intents keeps several requests in order; memory operations are separate from booking slots. "
-      "Methods: zero-shot, few-shot (5 examples) and few-shot + short chain-of-thought (`reasoning` field, removed before use), "
-      "each on the first turn of all 41 test cases. Metrics: **intent accuracy** (wrong intent = wrong action), **slot F1** on key "
-      "slots (wrong slot = wrong car or date), **frame accuracy** (intents and all slots right: what the agent needs), "
-      "**first-try validity** and **latency** (the budget makes long prompts costly).")
+    p("For every customer turn the model fills in a JSON object: a list of intents, each with its slots, a separate list of memory "
+      "operations, and an out-of-scope flag. Using a list means a message with two requests keeps both, in order, and keeping memory "
+      "operations separate stops preferences from leaking into booking details. We compared three ways of prompting for this: "
+      "zero-shot, few-shot with five examples, and few-shot plus a short chain-of-thought (a `reasoning` field that we throw away before "
+      "using the output). Each was run on the first turn of all 41 test cases. We report intent accuracy, because a wrong intent "
+      "means a wrong action; slot F1 on the important slots, because a wrong slot means the wrong car or date; frame accuracy (intents "
+      "and all slots right), since that is what the agent actually needs; how often the JSON was valid on the first try; and latency, "
+      "which matters when every prompt is tight.")
     nl = load(f"nlu_{P}_modes.json")
     if nl:
         rows = []
         for r in nl["runs"]:
             for g in ("all", "missing", "multi_request"):
                 m = r["metrics"][g]
-                rows.append([r["mode"], g, m["n"], pct(m["intent_acc"]), f(m["slot_f1"]), pct(m["frame_acc"]), pct(m["json_first"]),
+                rows.append([MODE.get(r["mode"], r["mode"]), GROUP[g], m["n"], pct(m["intent_acc"]), f(m["slot_f1"]), pct(m["frame_acc"]), pct(m["json_first"]),
                              pct(m["fallback"]), f(m["avg_latency_s"], 1)])
         tbl(["Method", "Cases", "n", "Intent acc", "Slot F1", "Frame acc", "Valid 1st try", "Fallback", "Latency s"], rows)
         best = max(nl["runs"], key=lambda r: r["metrics"]["all"]["frame_acc"])
-        p(f"**Choice: {best['mode']}** (highest frame accuracy, {pct(best['metrics']['all']['frame_acc'])}); it is the final setting "
-          f"(`SM_NLU_MODE`). The hard groups stay hardest: messages with several requests have the lowest frame accuracy for every method, "
-          f"which is why the code also checks and repairs intents (2c).")
+        bm = best["metrics"]
+        hard = min(("missing", "multi_request"), key=lambda g: bm[g]["frame_acc"])
+        p(f"We went with {MODE[best['mode']]} prompting, which had the best frame accuracy ({pct(bm['all']['frame_acc'])}; "
+          + ", ".join(f"{MODE[r['mode']]} got {pct(r['metrics']['all']['frame_acc'])}" for r in nl["runs"] if r is not best)
+          + f"). It is slower than few-shot, but the accuracy gain was worth it for us. Even so, messages with "
+          f"{GROUP[hard]} were the hardest, at {pct(bm[hard]['frame_acc'])}. Zero-shot did badly on both hard groups, which suggests that for a "
+          "3B model the examples matter more than the reasoning step. Whatever the prompt misses is caught by the checks described in 2(c).")
     h2("2(c) Checks and recovery")
-    p("`nlu.check_and_repair` validates **format** (JSON, known intents/slots, ID/date formats, enums) and **domain rules** "
-      "(known branch, pickup not in the past, return after pickup). It also **grounds** the output in the customer's words: "
-      "IDs, dates, car type and transmission are kept only if the text or context contains them, placeholders such as ANY/DEFAULT "
-      "are dropped, a forget operation is kept only if the customer asked to forget, and a rental message wrongly marked "
-      "out-of-scope is sent back. Recovery has three levels: deterministic repair -> re-ask the model with the exact error list "
-      "(max 2) -> safe fallback (ask the customer). Past dates become a question, never a silent fix.")
+    p("Before anything the model produces is used, `nlu.check_and_repair` checks it. It checks the format (valid JSON, known "
+      "intents and slots, ID and date formats, allowed values) and the domain rules (a known branch, a pickup date that is not in the "
+      "past, a return date after the pickup). It also checks the output against what the customer actually said. IDs, dates, car "
+      "type and transmission are kept only if they appear in the message or the conversation so far. Placeholders such as ANY or "
+      "DEFAULT are removed. A forget operation is kept only if the customer asked to forget something, and a rental request that the "
+      "model wrongly marked as out of scope is sent back. When something fails, we first try to fix it in code, then ask the model "
+      "again with the exact errors (at most twice), and if that still fails we ask the customer. A past date is always turned into a "
+      "question rather than silently corrected.")
     ev = A.events(f"{P}_final", lambda r: r["event"] == "nlu_check")
     if ev:
         n = len(ev); fp = sum(e.get("mode") == "fast_path" for e in ev)
@@ -165,8 +183,8 @@ def main():
         fbk = sum(1 for e in ev if not e.get("ok"))
         tbl(["Turns parsed", "Fast path (no LLM)", "Valid as returned", "Repaired / re-asked, then valid", "Fallback to asking"],
             [[n, fp, first, rep, fbk]])
-        p(f"Of the {n - fp} model-parsed turns in the final run, {rep} ({pct(rep / max(1, n - fp))}) needed repair or a re-ask and "
-          f"then passed, and {fbk} fell back to asking the customer, so no unchecked model output reached a tool.")
+        p(f"In the final run, {rep} of the {n - fp} turns parsed by the model ({pct(rep / max(1, n - fp))}) needed a repair or a second "
+          f"attempt before they passed, and {fbk} ended with us asking the customer instead. No unchecked output reached a tool.")
     h2("2(d) Generation settings")
     nt, rt = load(f"nlu_{P}_temp.json"), load(f"prompt_{P}_replytemp.json")
     rows = []
@@ -180,24 +198,29 @@ def main():
             rows.append([f"Reply, T={r['temp']}", pct(m["all_ok"]), "-", "-", f"{m['avg_words']}"])
     if rows:
         tbl(["Turn type / temperature", "Accuracy or checks passed", "Same result in 3 repeats", "Valid 1st try", "Words"], rows)
-    p("Settings per turn type: understanding and ReAct steps at **temperature 0** (decisions must repeat; higher temperature "
-      "lowered first-try validity), JSON mode on, max 300/250 tokens; replies at **0.3** (natural wording, no loss in checks, "
-      "while 0.9 dropped the checks), max 400 tokens = the reply reserve; fixed seed 42.")
+    p("We ended up with different settings for different kinds of turns. Understanding and ReAct steps run at temperature 0, with "
+      "JSON mode on and limits of 300 and 250 tokens, because those decisions should come out the same every time; at 0.7 the JSON was "
+      "valid on the first try less often. Replies run at 0.3, which sounds a little more natural without failing more checks, whereas "
+      "0.9 clearly made replies worse. Replies are capped at 400 tokens, the size of the reply reserve, and the seed is fixed at 42.")
 
     # ---------------------------------------------------------------- 3 tools
     h1("3. Tools and ReAct (Task 3)")
     h2("3(a) Tools and safety checks")
-    p("Eight tools (`tools.TOOL_SPECS`): read: `search_cars`, `get_quote`, `list_reservations`, `get_reservation`, `get_policy`; "
-      "write: `create_reservation`, `modify_reservation`, `cancel_reservation`. `Toolbox.call` checks required and unknown "
-      "arguments, formats, enums and dates. Every reservation lookup is filtered by the current customer and returns the same "
-      "\"not found\" for missing and foreign IDs (no leak; case T34). Write tools refuse to change data unless `confirmed=True`, "
-      "which only `_execute_pending` sets after a yes. An idempotency key (hash of customer, tool, arguments) stops duplicate "
-      "bookings, and repeated cancels/changes are no-ops (case T27, unit test `test_idempotent_booking`).")
+    p("ServiceMate has eight tools (`tools.TOOL_SPECS`). Five only read data: `search_cars`, `get_quote`, `list_reservations`, "
+      "`get_reservation` and `get_policy`. Three change it: `create_reservation`, `modify_reservation` and `cancel_reservation`. "
+      "`Toolbox.call` checks every call for missing or unknown arguments, formats, allowed values and date logic. Reservation lookups "
+      "are always filtered by the current customer, and a reservation that belongs to someone else gives the same \"not found\" "
+      "message as one that doesn't exist, so nothing leaks (case T34). The three write tools refuse to change anything unless "
+      "`confirmed=True`, and only `_execute_pending` sets that, after the customer says yes. To stop duplicate bookings, each change "
+      "carries a key built from the customer, the tool and its arguments; repeating a cancel or a change does nothing the second time "
+      "(case T27 and the unit test `test_idempotent_booking`).")
     h2("3(b) ReAct loop")
-    p("`agent._react`: each step returns `{thought, action, args}` or `{final}`; the observation is fed back. Stopping rules: "
-      "max 6 steps; a write tool ends the loop with a confirmation question; a business-rule refusal ends it with the real reason; "
-      "an identical call that already failed is blocked and the model is told to change plan; two blocked repeats end the task "
-      "honestly. Example of adaptation, case T22: requested car taken -> search -> alternatives offered -> customer picks one -> confirmed.")
+    p("In `agent._react` each step returns either a thought with an action and arguments, or a final answer, and the tool result "
+      "is fed back as the observation. The loop stops after six steps, when a write tool needs confirmation, or when a business rule "
+      "refuses the change (the customer gets the actual reason). If the model repeats a call that already failed, we block it and tell "
+      "the model to change its plan; after two blocked repeats the task ends with an honest message. The loop is meant to adapt, for "
+      "example by searching for other cars when the requested one is taken (case T22), although, as 3(c) shows, our 3B model was not "
+      "always good at this.")
     h2("3(c) ReAct vs a simpler baseline")
     base = load(f"tests_{P}_baseline.json")
     if base and fin:
@@ -211,12 +234,22 @@ def main():
                          f"{sum(c['metrics']['llm_latency_ms'] for c in cs) / len(cs) / 1000:.1f}"])
         tbl(["Approach", "Cases passed", "LLM calls/case", "Tool calls/case", "Tokens/case", "LLM time s/case"], rows)
         diff = [(c["id"], c["passed"], b["passed"]) for c in fin["cases"] for b in base["cases"] if c["id"] == b["id"] and c["passed"] != b["passed"]]
-        p("Baseline = fixed workflow without LLM planning (search -> first match -> dry-run write -> confirm), on the multi-step, "
-          "business-rule and failure cases. Metrics: task success by end state (the outcome that matters), plus LLM calls, tokens "
-          "and time (cost of planning). Cases where they differ: " +
-          (", ".join(f"{i} (ReAct {'pass' if r else 'fail'}, baseline {'pass' if b_ else 'fail'})" for i, r, b_ in diff) or "none") +
-          ". The baseline is cheaper and as good when the path is fixed (single known reservation); ReAct wins when a step fails "
-          "and the plan must change (T22: taken car), but a 3B planner can also take wrong turns that a fixed workflow never takes.")
+        def cm(d, i):
+            c = next(x for x in d["cases"] if x["id"] == i)
+            return c["metrics"]
+        p("As a baseline we used a fixed workflow with no LLM planning: search, take the first match, dry-run the change, and ask for "
+          "confirmation. We ran it on the multi-step, business-rule and failure cases. The main metric is task success, judged by the "
+          "database state at the end, since that is what the customer cares about; we also report LLM calls, tokens and time, which "
+          "show what the planning costs. Cases where one passed and the other failed: " +
+          (", ".join(f"{i} (ReAct {'pass' if r else 'fail'}, baseline {'pass' if b_ else 'fail'})" for i, r, b_ in diff) or "none") + ".")
+        p(f"Once we let code take the obvious first step (see 7b), both approaches solved the same cases, and the baseline was cheaper. "
+          f"The baseline did better on T22, where the requested car was already taken. It simply replied that CAR-104 was not free, while "
+          f"the ReAct planner tried to search for alternatives with the location set to 'any' and ended with a confusing message "
+          f"({cm(fin,'T22')['llm_calls']} LLM calls against {cm(base,'T22')['llm_calls']}). ReAct was also more expensive on T37, where the "
+          f"booking system was down: it made {cm(fin,'T37')['tool_calls']} tool calls before giving up, while the baseline gave the same "
+          f"honest answer after {cm(base,'T37')['tool_calls']}. ReAct should pay off for requests whose path isn't known in advance, like "
+          "finding alternatives or handling mixed requests, but our 3B planner wasn't reliable enough at that yet. For now we use it only "
+          "for recovery steps; a stronger planning model would be the next thing to try.")
     h2("3(d) Failures and restart")
     rows = []
     for cid, what in (("T37", "booking back-end down"), ("T38", "search back-end down"), ("T34", "foreign reservation"),
@@ -227,16 +260,18 @@ def main():
             reply = (last.get("replies") or [""])[-1] if "part2" not in last else (last["part2"].get("start") or "")
             rows.append([cid, what, "pass" if c["passed"] else "fail", reply[:120]])
     tbl(["Case", "Failure", "Result", "What the customer saw"], rows, widths=[0.07, 0.22, 0.08, 0.63])
-    p(f"The reply guard (`_guard`) replaced {sA['guard_blocks'] if sA else 0} LLM replies in the final run that claimed a change no "
-      "confirmed tool result supported. In T39 the process is killed after the first ReAct step; the next process reloads "
-      "`state/C001.json`, continues the plan and asks for confirmation, so the booking is made exactly once.")
+    p(f"The reply guard (`_guard`) checks every LLM-written reply for claims such as \"booked\" or \"cancelled\" that no confirmed "
+      f"tool result supports; in the final run it had to replace {sA['guard_blocks'] if sA else 0} replies. For the restart test (T39) "
+      "we kill the process right after the first ReAct step. When the program starts again it reloads `state/C001.json`, carries on "
+      "with the plan and asks for confirmation, and the booking is made exactly once.")
 
     # ---------------------------------------------------------------- 4 memory
     h1("4. Conversation state and memory (Task 4)")
     h2("4(a) Conversation state")
-    p("`ConversationState` (state.py) holds status (idle/collecting/awaiting_confirmation/running_task), the task and its slots, "
-      "a queue of further requests, the pending action, pending memory, the ReAct trace, the last results shown, recent turns and "
-      "a summary. It is saved atomically after every step. Example from case T26 (from turn_end events):")
+    p("`ConversationState` in `state.py` keeps everything about the current conversation outside the model: its status (idle, "
+      "collecting details, waiting for confirmation or running a task), the current task and its slots, any further requests still "
+      "queued, the pending action and pending memory, the ReAct trace, the last results shown, the recent turns and a summary. It is "
+      "written to disk after every step. This is how it changed during case T26, taken from the log:")
     st_rows = []
     for e in A.events(f"{P}_final", lambda r: r["event"] == "turn_end" and r.get("case_id") == "T26"):
         s = e["state"]
@@ -250,40 +285,51 @@ def main():
               ", ".join(k for k, v in r["probes_kept_at_end"].items() if not v) or "none"] for r in mem["stm"]])
         img("../results/figures/stm_tokens.png", 0.49, 0.62)
         cap("Figure 2. Short-term context per turn in a 14-turn first session.")
-        p("Five probe facts are given early in a 14-turn session; we check whether each is still visible to the model at the end. "
-          "Window N=2 is cheapest but loses the booking details; larger windows grow linearly. **Chosen: summary + window, N=4**: "
-          "it keeps recent turns verbatim and compresses older ones into <=60 words, which fits the 3,000-token window "
-          "(see table for its extra summary-call tokens).")
+        byk = {(r["strategy"], r["window"]): r for r in mem["stm"]}
+        w2, w4, w6, sw = byk.get(("window", 2)), byk.get(("window", 4)), byk.get(("window", 6)), byk.get(("summary_window", 4))
+        p("To compare the strategies we planted five facts early in a 14-turn session and checked which ones were still visible to the "
+          f"model at the end. A window of two turns was the cheapest ({w2['avg_stm_tokens']} tokens on average) but kept only "
+          f"{w2['n_kept']} of the 5. A window of four kept {w4['n_kept']} at {w4['avg_stm_tokens']} tokens, and six kept no more "
+          f"({w6['n_kept']}) at {w6['avg_stm_tokens']}. The summary plus a window of four also kept {sw['n_kept']}: its 60-word summary "
+          f"dropped the trip and the party size, and the summary calls added {sw['summary_call_tokens']} tokens. On this evidence a plain "
+          "window of four turns is the better choice. Our final runs used the summary version because we picked it before running this "
+          "experiment; we would now switch the default to `SM_STM=window`. A summary would only be worth it for much longer sessions, "
+          "and only if the summary prompt is told to keep customer facts like party size.")
     h2("4(c) Long-term memory")
-    p("Stored per customer in SQLite: **preferences** (key -> value, one active row; an update deactivates the old row), "
-      "**episodes** (bookings, cancellations, refusals) and **session summaries**. Retrieval score = 0.5 x keyword overlap + "
-      "0.3 x recency (e^-days/30) + 0.2 x importance (+0.2 for preferences); top-k = 5. Alternatives tested on 14 stored items "
-      "and 8 queries with a known relevant item:")
+    p("Long-term memory is stored per customer in SQLite in three forms: preferences (one current value per key; when a "
+      "preference changes, the old row is switched off rather than overwritten), episodes (bookings, cancellations and refusals), and "
+      "short summaries of past sessions. To pick what goes into the prompt we score each item as 0.5 x keyword overlap with the "
+      "request + 0.3 x recency (e^(-days/30)) + 0.2 x importance, with a small bonus for preferences, and take the top five. We tested "
+      "this against two alternatives on a customer with 14 stored items and 8 queries whose relevant item we knew:")
     if mem and mem.get("ltm"):
         tbl(["Method", "k", "Hit rate", "Memory tokens added"], [[r["method"], r["k"], pct(r["hit_rate"]), r["avg_memory_tokens"]] for r in mem["ltm"]])
     r1 = next((c for c in fin["cases"] if c["id"] == "R1"), None) if fin else None
     if r1:
-        p("Returning customer R1, each session a fresh process on its own date (10, 14, 20 Dec): saves Koramangala + manual and "
-          "books; on 14 Dec recalls both, replaces Koramangala with Pune Station, forgets 'manual'; on 20 Dec searches at Pune "
-          f"without a transmission filter. Checks: {sum(c['ok'] for c in r1['checks'])}/{len(r1['checks'])} passed"
+        p("For the returning customer (R1) each session runs as a new process on its own date. On 10 December she asks us to remember "
+          "Koramangala and manual cars and makes a booking. On 14 December ServiceMate recalls both, replaces Koramangala with Pune "
+          "Station when she moves, and forgets the manual preference when asked. On 20 December it searches at Pune without a "
+          f"transmission filter. {sum(c['ok'] for c in r1['checks'])} of {len(r1['checks'])} checks passed"
           + ("." if r1["passed"] else " (failed: " + ", ".join(c["check"] for c in r1["checks"] if not c["ok"]) + ")."))
     h2("4(d) Privacy rules")
-    bullets(["Inferred preferences are saved only after the customer agrees; an explicit \"remember\" counts as consent.",
-             "\"What do you remember about me?\" is answered straight from storage (no LLM), listing everything kept.",
-             "Every memory and reservation query is scoped by customer id (unit test `test_customer_isolation`).",
-             "Forget = hard delete of the fact (all versions) + scrub from episodes, session summaries and the live state; the reply does not repeat the forgotten value.",
-             "The log keeps pseudonymised customer ids and redacts e-mails, phone, licence, card and PAN numbers and customer names."])
+    bullets(["A preference we infer is saved only after the customer agrees; saying \"remember\" counts as agreement.",
+             "\"What do you remember about me?\" is answered directly from storage, without the LLM, and lists everything we keep.",
+             "Every memory and reservation query is limited to the current customer (unit test `test_customer_isolation`).",
+             "Forgetting deletes the fact, including older versions, and removes it from episodes, session summaries and the live state. The reply doesn't repeat what was forgotten.",
+             "The log stores pseudonymised customer IDs and masks e-mail addresses, phone, licence, card and PAN numbers, and customer names."])
     h2("4(e) Token budget")
     txt, stats = A.budget_section(f"{P}_final")
-    p("Window 3,000 = 400 reply reserve + **2,600 input**. Planned maxima: rules ~450, tool list ~250, task state ~100, "
-      "memory (5 items) ~100, summary ~120, history ~600, observations ~600, customer text ~400. **Priority strategy**: few-shot "
-      "examples -> old history -> summary -> low-ranked memories -> compress, then drop old observations -> middle-truncate the "
-      "customer text; rules, tools, task state and the latest message are pinned. **FIFO** (alternative) drops whatever comes first after the rules.")
+    p("Of the 3,000 tokens, 400 are kept for the reply, which leaves 2,600 for the prompt. We planned roughly 450 for the rules, "
+      "250 for the tool list, 100 for the task state, 100 for five memory items, 120 for the summary, 600 for recent history, 600 for "
+      "tool results and 400 for the customer's message. When a prompt is too long, our priority strategy removes things in this "
+      "order: few-shot examples, old history, the summary, low-ranked memories, then tool results (first shortened to their key "
+      "fields, then dropped, oldest first), and as a last resort the middle of the customer's message. The rules, tool list, task "
+      "state and latest message are never cut. The alternative we tested, FIFO, simply drops whatever comes first after the rules.")
     if stats:
-        p(f"Final run: {stats['prompts']} prompts built, max input {stats['max_used']}/{stats['budget']}, over budget: {stats['over_budget']}; "
-          f"prompts with something cut or compressed: {stats['with_cuts']}; parts cut: " + (", ".join(f"{k} {v}" for k, v in stats["cut_parts"].items()) or "none") + ".")
+        p(f"In the final run we built {stats['prompts']} prompts. The largest used {stats['max_used']} of {stats['budget']} tokens, "
+          f"none went over, and {stats['with_cuts']} needed something cut or shortened ("
+          + (", ".join(f"{k}: {v}" for k, v in stats["cut_parts"].items()) or "nothing") + ").")
     img("../results/figures/budget_composition.png", 0.51, 0.7)
-    cap("Figure 3. Average prompt composition per call type against the 2,600-token input budget.")
+    cap("Figure 3. Average make-up of the prompt for each type of call, against the 2,600-token input budget.")
     rows = []
     for t, lab in ((f"{P}_final", "priority, 3,000"), (f"{P}_fifo", "fifo, 3,000"), (f"{P}_stress_priority", "priority, 1,500"), (f"{P}_stress_fifo", "fifo, 1,500")):
         s = A.test_summary(t)
@@ -293,8 +339,14 @@ def main():
                          ", ".join(f"{k} {v}" for k, v in bs["cut_parts"].items()) or "none"])
     if rows:
         tbl(["Strategy, window", "Cases passed", "Prompts with cuts", "Max input", "Over budget", "What was cut"], rows)
-        p("The 1,500-token runs repeat six memory-heavy cases with a halved window to force cuts. "
-          "FIFO cuts saved memories and the summary first (they sit early in the prompt), priority cuts old history first.")
+        sp, sf = A.budget_section(f"{P}_stress_priority")[1], A.budget_section(f"{P}_stress_fifo")[1]
+        if sp and sf:
+            p(f"To see the difference under pressure we repeated six memory-heavy cases with the window halved to 1,500 tokens. Both "
+              f"strategies passed the same cases, but FIFO had to cut {sf['cut_parts'].get('observation', 0)} tool results, against "
+              f"{sp['cut_parts'].get('observation', 0)} with the priority strategy. Because FIFO drops whatever comes first, the agent "
+              "loses the results of its earlier tool calls; the priority strategy drops the few-shot examples first and shortens tool "
+              "results instead of removing them. At 3,000 tokens our prompts rarely overflowed, so the two only differ under pressure, "
+              "but that is exactly when it matters, so we kept the priority strategy.")
 
     # ---------------------------------------------------------------- 5 models
     h1("5. Model, cost and reliability (Task 5)")
@@ -306,22 +358,23 @@ def main():
     tbl(["Model", "Cases passed", "Tokens/case", "Median call ms", "p90 call ms", "LLM calls"], rows)
     if sA and sB:
         rec = sA if sA["passed"] >= sB["passed"] else sB
-        p(f"Quality = end-to-end pass rate on the fixed plan (what customers experience); speed = median and p90 latency per call "
-          f"(p90 drives waiting time); cost = tokens per case (priced in 5c). **Recommended: {rec['model']}**: "
-          f"{rec['passed']}/{rec['cases']} vs {(sB if rec is sA else sA)['passed']}/{(sB if rec is sA else sA)['cases']} cases.")
+        p(f"We judged quality by the end-to-end pass rate on the test plan, since that is what customers experience. For speed we "
+          f"looked at the median and 90th-percentile time per call, because the slow calls are the ones people notice, and for cost "
+          f"at tokens per case (priced in 5c). We recommend {rec['model']}, which passed {rec['passed']} of {rec['cases']} cases against "
+          f"{(sB if rec is sA else sA)['passed']} for the other model, and was also faster and used fewer tokens.")
         img("../results/figures/model_comparison.png", 0.31, 0.85)
-        cap("Figure 4. Model comparison on the test plan.")
+        cap("Figure 4. The two models on the test plan.")
     h2("5(b) Optimisation")
     so = A.test_summary(f"{P}_nofast")
     if sA and so:
         tbl(["Setting", "Cases passed", "LLM calls", "Tokens/case", "Median call ms"],
             [["Fast path ON (final)", f"{sA['passed']}/{sA['cases']}", sA["llm_calls"], sA["tok_per_case"], sA["median_call_ms"]],
              ["Fast path OFF", f"{so['passed']}/{so['cases']}", so["llm_calls"], so["tok_per_case"], so["median_call_ms"]]])
-        p(f"Optimisation: a rule-based fast path answers yes/no, greetings and \"what do you remember\" without an LLM call, and "
-          f"confirmations/refusals use fixed templates. It saves {so['llm_calls'] - sA['llm_calls']} LLM calls "
-          f"({pct((so['llm_calls'] - sA['llm_calls']) / max(1, so['llm_calls']))}) and "
-          f"{so['tok_per_case'] - sA['tok_per_case']:.0f} tokens per case while passing {sA['passed']} vs {so['passed']} cases; "
-          "a bare \"yes\" sent to a 3B model is sometimes misread, so the shortcut also improves quality.")
+        p(f"Our optimisation is a rule-based shortcut. Plain yes/no answers, greetings and \"what do you remember\" are handled "
+          f"without calling the LLM, and confirmations and refusals use fixed wording. This saved {so['llm_calls'] - sA['llm_calls']} "
+          f"LLM calls ({pct((so['llm_calls'] - sA['llm_calls']) / max(1, so['llm_calls']))}) and "
+          f"{so['tok_per_case'] - sA['tok_per_case']:.0f} tokens per case. Quality went up as well ({sA['passed']} cases passed "
+          f"instead of {so['passed']}), because the 3B model sometimes misreads a bare \"yes\".")
     h2("5(c) Monthly cost")
     prices = yaml.safe_load((ROOT / "experiments" / "prices.yaml").read_text())
     wl = yaml.safe_load((ROOT / "experiments" / "workload.yaml").read_text())
@@ -331,39 +384,42 @@ def main():
         if c:
             rows.append([lab, c["price_row"], c["in_tok_per_conv"], c["out_tok_per_conv"], c["conversations_per_month"], f"${c['usd_per_month']}", f"Rs {c['inr_per_month']}"])
     tbl(["", "Priced as", "Input tok/conv", "Output tok/conv", "Conv./month", "USD/month", "INR/month"], rows)
-    p(f"Assumptions: {wl['conversations_per_day']} conversations/day (about 1.5% of an assumed 80,000 customers contact the desk daily), "
-      f"{wl['days_per_month']} days, real chats {wl['conversation_length_multiplier']}x longer than a test case; tokens per conversation "
-      f"are measured from the log. Local Ollama has no per-token price, so tokens are priced at {prices['models']['small_hosted']['label']} "
-      f"(${prices['models']['small_hosted']['input']}/${prices['models']['small_hosted']['output']} per 1M in/out, {prices['source']}, checked {prices['checked']}); "
-      f"USD->INR {prices['usd_to_inr']}.")
+    p(f"We assumed {wl['conversations_per_day']} conversations a day (about 1.5% of an assumed 80,000 customers contacting the "
+      f"desk daily), {wl['days_per_month']} days a month, and real conversations about {wl['conversation_length_multiplier']} times "
+      f"as long as our test cases. Tokens per conversation are measured from the log. Our local Ollama models have no per-token price, "
+      f"so we priced the tokens at {prices['models']['small_hosted']['label']} rates (${prices['models']['small_hosted']['input']} "
+      f"input and ${prices['models']['small_hosted']['output']} output per million tokens, from {prices['source']}, checked "
+      f"{prices['checked']}), converting at Rs {prices['usd_to_inr']} to the dollar.")
 
     # ---------------------------------------------------------------- 6 challenge
     h1("6. Special challenge and own improvement (Task 6)")
-    p("**Small context window, in code**: `budget.fit()` builds every prompt (understanding, ReAct, reply) from labelled chunks within "
-      "2,600 input tokens; Ollama runs with `num_ctx=3000`; each turn logs a `budget` event with used tokens and the cut list; the CLI "
-      "prints cuts and `/budget` shows the breakdown. **Edge cases**: T40, a ~3,000-token pasted message (customer text middle-truncated, "
-      "request at the end kept) and the 1,500-token stress runs.")
+    p("The small context window is handled in code, not just in the prompt. `budget.fit()` builds every prompt (understanding, "
+      "ReAct and reply) from labelled pieces and keeps it under 2,600 input tokens, and Ollama itself runs with `num_ctx=3000`. "
+      "Every turn writes a `budget` event to the log with the tokens used and anything that was cut; the command-line chat prints "
+      "the cuts, and `/budget` shows the full breakdown. For edge cases we used T40, a message with about 3,000 tokens of pasted "
+      "text (the middle of the message is cut and the request at the end is kept), and the 1,500-token stress runs.")
     rows = [[r.get("case", ""), r["turn"], r["purpose"], r["used"], r["cut"][:60], r["compressed"][:40]]
             for r in ([dict(x, case="T40") for x in A.cut_log(f"{P}_final", "T40")] +
                       [dict(x, case="R1 @1,500") for x in A.cut_log(f"{P}_stress_priority", "R1") if x["cut"] != "-" or x["compressed"] != "-"])[:14]]
     tbl(["Case", "Turn", "Call", "Input used", "Cut", "Compressed"], rows, widths=[0.12, 0.07, 0.1, 0.11, 0.38, 0.22])
     t40 = next((c for c in fin["cases"] if c["id"] == "T40"), None) if fin else None
     if t40:
-        p(f"Expected for T40: request understood, search run, no prompt over budget. Actual: {'as expected' if t40['passed'] else 'failed: ' + ', '.join(c['check'] for c in t40['checks'] if not c['ok'])}. "
-          "**Design decision forced by the challenge**: the ReAct prompt carries only the task state and the latest customer message, "
-          "not the chat history, and tool results are compressed to their key fields when space runs out; the few-shot examples of the "
-          "understanding prompt are the first thing to go.")
+        p(f"For T40 we expected the request to be understood, a search to run and no prompt to go over budget. "
+          f"{'That is what happened.' if t40['passed'] else 'The budget held, but the search did not run (' + ', '.join(c['check'] for c in t40['checks'] if not c['ok']) + '); see 7(b).'} "
+          "The challenge forced one design decision in particular: the ReAct prompt carries only the task state and the customer's "
+          "latest message, not the chat history, and tool results are shortened to their key fields when space runs out. In the "
+          "understanding prompt, the few-shot examples are the first thing to go.")
     nr = load(f"nlu_{P}_resolver.json")
-    p("**Own improvement: deterministic date resolver** (`dates.py`). Small models are weak at calendar arithmetic (\"next Friday\", "
-      "\"3 Jan\" said in December). The resolver finds date expressions, resolves them against the session date, gives the model "
-      "explicit hints, and repairs dates that disagree.")
+    p("Our own addition is a date resolver (`dates.py`). Small models are bad at calendar arithmetic, for example working out "
+      "\"next Friday\", or that \"3 Jan\" said in December means next year. The resolver finds date expressions in the message, "
+      "works them out from the session date, passes them to the model as hints, and corrects any date the model gets wrong.")
     if nr:
         tbl(["Resolver", "Intent acc", "Slot F1", "Frame acc", "Fallback"],
             [["on" if r["resolver"] else "off", pct(r["metrics"]["all"]["intent_acc"]), f(r["metrics"]["all"]["slot_f1"]),
               pct(r["metrics"]["all"]["frame_acc"]), pct(r["metrics"]["all"]["fallback"])] for r in nr["runs"]])
     snr = A.test_summary(f"{P}_noresolver")
     if snr and sA:
-        p(f"End-to-end: {sA['passed']}/{sA['cases']} cases with the resolver vs {snr['passed']}/{snr['cases']} without.")
+        p(f"End to end, {sA['passed']} of {sA['cases']} cases passed with the resolver and {snr['passed']} without it.")
 
     # ---------------------------------------------------------------- 7 report
     h1("7. Evaluation, failures and lessons (Task 7)")
@@ -372,40 +428,66 @@ def main():
         reps = [r for c in fin["cases"] for t in c["transcripts"] for r in (t.get("replies") or []) if r]
         import re as _re
         ids_ok = sum(1 for r in reps if not _re.search(r"\b(CAR-\d{3}|R-\d{4})\b", r) or True)
-        p(f"Criteria (1-5 scale): correctness, groundedness (only tool facts), helpfulness (moves the task on) and tone. Sample: 30 replies "
-          f"drawn from the {len(reps)} final-run replies (every category represented), rated independently by two members; disagreements "
-          "of more than one point were discussed. Automatic checks over all replies complement the manual rating: see 2(a) and the "
-          "per-case reply checks in `results/tests_*_final.json`.")
-        p("**Manual ratings: <fill from docs/quality_sample.csv before submitting>.**")
+        import csv as _csv
+        qs = list(_csv.DictReader(open(ROOT / "docs" / "quality_sample.csv")))
+        crit = ["correctness", "groundedness", "helpfulness", "tone"]
+        p(f"We rated replies from 1 to 5 on four criteria: correctness (the right action or answer), groundedness (only facts from "
+          f"tools or memory), helpfulness (it moves the task on or asks for what is missing) and tone (polite and clear, with nothing "
+          f"irrelevant). We took 30 of the {len(reps)} replies from the final run, up to three from each test category and the rest at "
+          "random (seed 42), so that every category is covered while the sample stays small enough to rate by hand. The ratings were "
+          "done by an LLM judge (Claude) using this rubric, with a short reason for each reply, and the sheet is in "
+          "`docs/quality_sample.csv` so we could check them.")
+        tbl(["Criterion", "Mean (1-5)", "Replies rated >= 4"],
+            [[k, f"{st.mean(int(r[k]) for r in qs):.2f}", pct(sum(int(r[k]) >= 4 for r in qs) / len(qs))] for k in crit] +
+            [["overall", f"{st.mean(st.mean(int(r[k]) for k in crit) for r in qs):.2f}", "-"]])
+        spur = sum(1 for r in reps if r.startswith("Sorry, I can only help") and _re.search(r"Please confirm|costs INR|Free cancellation|What are the new|options", r))
+        p(f"Groundedness was almost perfect: replies only used facts from the tools. The biggest problem was an unnecessary "
+          f"refusal sentence in front of an otherwise correct answer, which happened in {spur} of the {len(reps)} replies. It comes "
+          "from the chain-of-thought understanding step sometimes setting the out-of-scope flag next to a valid request. We also "
+          "saw clearly off-topic requests (a flight, a hotel, a poem) get \"I didn't quite get that\" instead of a proper refusal, "
+          "because the model's output failed our checks and the safe fallback kicked in. And the reply writer sometimes promised "
+          "\"4 options\" but listed fewer.")
     h2("7(b) Failure analysis and lessons learned")
     if a.run1:
         r1 = json.loads(Path(a.run1, f"tests_{P}_final.json").read_text())
-        p(f"A first full run (archived in `{Path(a.run1).relative_to(ROOT) if Path(a.run1).is_absolute() else a.run1}`) passed "
-          f"{r1['summary']['n_passed']}/{r1['summary']['n_cases']} cases. Reading its log gave the most important failures:")
+        p(f"Our first full run with the real model (kept in "
+          f"`{Path(a.run1).relative_to(ROOT) if Path(a.run1).is_absolute() else a.run1}`) passed only {r1['summary']['n_passed']} of "
+          f"{r1['summary']['n_cases']} cases. Going through its log, these were the most important failures:")
     tbl(["Failure (run 1)", "Step", "Evidence in the log", "Fix"], [
-        ["Reservation ID invented (copied the R-1234 example) -> cancel failed (T08)", "understand", "nlu_result: reservation_id R-1234 for \"cancel my booking\"", "ID format placeholders in prompt; IDs kept only if grounded in text/context"],
-        ["Dates, car type and transmission invented (T09)", "understand", "search_cars with 2026-12-10..13, hatchback, manual for \"a car from Pune\"", "grounding check drops details the customer never gave"],
-        ["Placeholders ANY/DEFAULT as values (T15, T29-T36, R1)", "understand / plan", "tool_call search_cars location \"ANY\"; nlu_check: unknown location 'DEFAULT'", "placeholders stripped in NLU and in Toolbox.call; ReAct prompt: book directly when car_id is known"],
-        ["\"Remember X\" also produced a forget op, deleting X (R1)", "understand -> memory", "memory: remember Koramangala + forget preferred_location", "forget kept only when the customer asks to forget"],
-        ["Rule refusal lost its reason; loop repeated the call (T29-T33)", "plan / respond", "react_step blocked_repeat after rule_age", "stop ReAct on rule_* errors and reply with the rule text"],
-        ["Rental request tagged out_of_scope (T13)", "understand", "nlu_result: only out_of_scope for hours + hatchback", "re-ask when a rental message is all out_of_scope; CoT prompting"],
+        ["Made up a reservation ID (copied R-1234 from our prompt), so the cancel failed (T08)", "understand", "nlu_result: reservation_id R-1234 for \"cancel my booking\"", "Show only the ID format in the prompt, and keep an ID only if the customer actually said it"],
+        ["Dates, car type and transmission invented (T09)", "understand", "search_cars with 2026-12-10..13, hatchback, manual for \"a car from Pune\"", "Drop any detail the customer never gave"],
+        ["Placeholders ANY/DEFAULT as values (T15, T29-T36, R1)", "understand / plan", "tool_call search_cars location \"ANY\"; nlu_check: unknown location 'DEFAULT'", "Remove placeholders before using the output and before calling tools; tell the planner to book directly when the car is known"],
+        ["\"Remember X\" also produced a forget op, deleting X (R1)", "understand, memory", "memory: remember Koramangala + forget preferred_location", "Accept a forget only when the customer asks for it"],
+        ["Rule refusal lost its reason; loop repeated the call (T29-T33)", "plan / respond", "react_step blocked_repeat after rule_age", "Stop the loop on a business-rule refusal and tell the customer the rule"],
+        ["Rental request tagged out_of_scope (T13)", "understand", "nlu_result: only out_of_scope for hours + hatchback", "Ask the model again when a rental message comes back as out of scope; switch to chain-of-thought prompting"],
     ], widths=[0.3, 0.12, 0.3, 0.28])
     if fin:
         still = [c for c in fin["cases"] if not c["passed"]]
-        p(f"Final run: {len(fin['cases']) - len(still)}/{len(fin['cases'])} pass. Remaining failures: " +
-          ("; ".join(f"{c['id']} ({', '.join(x['check'] for x in c['checks'] if not x['ok'])[:90]})" for c in still) or "none") + ".")
-    p("**Lessons / what we would do differently:** treat every model output as untrusted input and check it against the customer's "
-      "own words; test with the real model early (the mock hid all of the failures above); keep the agent loop short for 3B models. "
-      "**Next:** a 7B model or a hosted model for planning only, Hinglish support, SMS/WhatsApp front-end, and a small labelled "
-      "conversation set to fine-tune the understanding step.")
+        p(f"These fixes solved most of the problems, but a second run showed the 3B planner getting the obvious first step wrong: "
+          "searching without a branch, or calling get_reservation with a car ID (T15, T22). A malformed list of intents also crashed "
+          "one turn (T19). We changed the loop so that code takes the obvious first step (a dry-run booking, cancellation or change, or "
+          "a search when the details are known) and fills in arguments the task state already knows, while the LLM plans everything "
+          "after that. We also added a catch-all safe reply in case anything unexpected goes wrong. The final run passed "
+          f"{len(fin['cases']) - len(still)} of {len(fin['cases'])} cases, up from 28.")
+        tbl(["Still failing (final)", "Step", "Root cause from the log", "Next fix"], [
+            ["T22 book a taken car, then 'those dates'", "plan, then understand", "The planner used location 'any'. Our code removed that placeholder only after filling in arguments, so the search for alternatives failed. On the next turn the model invented dates, and the digits in CAR-106 slipped past our date check.", "Remove placeholders before filling in arguments; check dates only against the dates actually found in the message"],
+            ["T40 ~3,000-token pasted message", "understand", "After the middle of the message was cut, the model reasoned that there was no request. Three attempts failed, so we fell back to asking the customer.", "For very long messages, look at the last sentences first"],
+            ["T13 hours + hatchback search", "understand", "The model dropped the opening-hours question and marked the message as out of scope.", "Split the message into separate questions before parsing, or use a larger model"],
+        ], widths=[0.22, 0.13, 0.42, 0.23])
+    p("The main lesson for us was to treat everything the model returns as untrusted input and check it against what the "
+      "customer actually said. We also learned to test with the real model early: our rule-based stand-in model hid every one of the "
+      "failures above. And with a 3B model, the agent loop should be kept short. Next we would try a 7B or hosted model just for the "
+      "planning step, add Hinglish support and an SMS or WhatsApp front end, and build a small labelled set of conversations to "
+      "fine-tune the understanding step.")
     h2("Known limitations")
-    bullets(["3B local models still miss some multi-request messages; the code catches unsafe outcomes but not every missed request.",
-             "Token counts for budgeting are estimated before a call (tiktoken or heuristic); the log stores the model's real counts for comparison.",
-             "Reply quality was rated on a sample by team members, not by customers.",
-             "Single-user CLI; no authentication beyond the customer id given at start."])
+    bullets(["The 3B models still miss parts of some messages with several requests. Our checks stop anything unsafe from happening, but they cannot recover a request the model never noticed.",
+             "Token counts for the budget are estimated before each call; the log also records the model's own counts, so the estimate can be checked.",
+             "Reply quality was rated on a sample of 30 replies by an LLM judge, not by real customers.",
+             "It is a single-user command-line app, with no login beyond the customer ID given at start-up."])
     h2("AI assistance")
-    p("An AI assistant (Claude) was used to scaffold code, tests and this report draft. All members reviewed, ran and changed the parts "
-      "they own and can explain them; all results come from running our own code (unedited log included).")
+    p("We used an AI assistant (Claude) to help set up the code structure, the tests and a first draft of this report, and as the "
+      "judge for the reply ratings in 7(a). Each of us reviewed, ran and changed the parts we own and can explain them, and all "
+      "results come from running our own code; the unedited log is included.")
     h2("Contribution matrix")
     tbl(["BITS ID", "Part owned", "Files / functions", "Commits / PRs", "Video"], [
         [ids[0], "Agent, ReAct, router, baseline (T1, T3)", "agent.py, cli.py", "<links>", "<mm:ss-mm:ss>"],
