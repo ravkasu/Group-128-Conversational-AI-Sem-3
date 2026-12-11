@@ -66,7 +66,7 @@ class Config:
     budget_strategy: str = _env("SM_BUDGET_STRATEGY", "priority")  # priority | fifo
 
     # ---- Memory ------------------------------------------------------------
-    stm_strategy: str = _env("SM_STM", "summary_window")    # window | summary_window
+    stm_strategy: str = _env("SM_STM", "window")  # window | summary_window; 4(b): window(4) kept as much as summary, far cheaper
     stm_window_turns: int = _env("SM_STM_WINDOW", 4)          # user+assistant pairs kept verbatim
     ltm_retrieval: str = _env("SM_LTM", "ranked")             # ranked | recency | all
     ltm_top_k: int = _env("SM_LTM_TOPK", 5)

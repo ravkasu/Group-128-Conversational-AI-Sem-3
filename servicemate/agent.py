@@ -256,6 +256,11 @@ class ServiceMate:
         if intent == "greeting":
             return "Hello! I can search cars, give prices, and book, change or cancel your rentals. What do you need?"
         if intent == "unclear":
+            from .nlu import RENTAL_WORDS
+            last = next((m["content"] for m in reversed(self.state.history) if m["role"] == "user"), "")
+            if last and not RENTAL_WORDS.search(last):
+                return ("Sorry, I can only help with DriveEasy car rentals - searching, booking, changing or "
+                        "cancelling cars and our rental policies.")
             return "Sorry, I didn't quite get that. Could you say what you'd like - for example search, book or cancel a car?"
         if intent == "recall_memory":
             return self.ltm.describe_all()
@@ -293,8 +298,11 @@ class ServiceMate:
                                        "return_date": s["return_date"], "location": r["data"]["location"]}
             if not cars:
                 return "Sorry, no cars match that at this branch for those dates. Would another branch, car type or date work?"
+            n = min(4, len(cars))
+            r["data"]["available"] = cars[:n]
             return self._llm_reply(f"Search results: {json.dumps(r['data'])}",
-                                   "List up to 4 options (car_id, model, daily rate in INR) and ask which one to book.")
+                                   f"List these {n} option(s) (car_id, model, daily rate in INR) and ask which one to book. "
+                                   f"Say {n}, not another number.")
         # price_quote
         car_id = s.get("car_id")
         if not car_id:
@@ -414,6 +422,9 @@ class ServiceMate:
     def _complete_args(self, action, args, item):
         """Fill arguments the planner left out but the task state already knows (code, not LLM)."""
         s = item["slots"]
+        # run 3 (T22): remove placeholders like 'any' BEFORE filling in, otherwise the filled value is lost
+        args = {str(k).rstrip("?"): v for k, v in args.items()
+                if not (isinstance(v, str) and v.strip().lower() in ("any", "default", "unknown", "none", "", "null", "n/a"))}
         if action in ("search_cars", "create_reservation", "get_quote", "modify_reservation"):
             for k in ("pickup_date", "return_date"):
                 if not args.get(k) and s.get(k):
@@ -516,21 +527,28 @@ class ServiceMate:
     def _memory_ops(self, parsed, text) -> str:
         out = []
         explicit = re.search(r"\b(remember|save|note|keep in mind|yaad)\b", text, re.I) is not None
+        forgot, nothing = [], False
         for m in parsed.get("memory", []):
             if m["op"] == "forget":
                 removed = self.ltm.forget(m["key"], m["value"] or None, state=self.state)
                 if sum(removed.values()):
-                    # do not repeat the forgotten value - it would be stored again in the transcript
-                    out.append(f"Done - I've forgotten your {MEM_LABEL.get(m['key'], 'note')} everywhere I had stored it.")
+                    forgot.append(MEM_LABEL.get(m["key"], "note"))
                 else:
-                    out.append("I didn't have that saved, so there is nothing to forget.")
+                    nothing = True
             elif m["op"] == "remember" and m["value"]:
                 if explicit:
                     res = self.ltm.remember(m["key"], m["value"])
-                    word = {"updated": "updated", "inserted": "saved", "unchanged": "already have"}[res]
-                    out.append(f"I've {word} your {MEM_LABEL.get(m['key'], 'note')}: {m['value']}.")
+                    lab = MEM_LABEL.get(m["key"], "note")
+                    out.append({"updated": f"I've updated your {lab}: {m['value']}.",
+                                "inserted": f"I've saved your {lab}: {m['value']}.",
+                                "unchanged": f"I already have your {lab} as {m['value']}."}[res])
                 else:
                     self.state.pending_memory.append(m)
+        if forgot:
+            # one message; do not repeat the forgotten value - it would be stored again in the transcript
+            out.insert(0, f"Done - I've forgotten your {' and '.join(dict.fromkeys(forgot))} everywhere I had stored it.")
+        elif nothing:
+            out.insert(0, "I didn't have that saved, so there is nothing to forget.")
         if self.state.pending_memory and not out and not self.state.pending_action:
             m = self.state.pending_memory[0]
             # ask permission; it is answered by the next yes/no

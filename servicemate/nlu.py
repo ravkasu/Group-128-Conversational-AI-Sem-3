@@ -106,6 +106,13 @@ class NLU:
             if fp:
                 logger.log("nlu_check", mode="fast_path", ok=True, attempts=0, errors=[], repaired=False)
                 return fp
+        from .llm import count_tokens
+        if count_tokens(text) > 1200:
+            # run 3 (T40): with the middle of a pasted story cut, the model saw 'no request'.
+            # The request is almost always at the end, so the understanding step reads the tail.
+            words = text.split()
+            text = "[earlier part of a long message omitted] " + " ".join(words[-120:])
+            logger.log("long_message", kept_words=120)
         msgs = self.build_messages(text, session_date, context)
         errors_hist = []
         result = None
@@ -190,9 +197,10 @@ class NLU:
                     s2.pop(k); repaired = True
                 elif k in SLOT_WORDS and not re.search(SLOT_WORDS[k], ground):
                     s2.pop(k); repaired = True
+            text_no_ids = re.sub(r"\b(?:car|r)[-\s]?\d{3,4}\b", " ", text.lower())
             has_date_words = bool(dateres.hints(text, session_date)["dates"]) or re.search(
                 r"\d|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|today|tomorrow|day|week|weekend|monday|tuesday|"
-                r"wednesday|thursday|friday|saturday|sunday", text.lower()) or re.search(r"\d{4}-\d{2}-\d{2}", context)
+                r"wednesday|thursday|friday|saturday|sunday", text_no_ids) or re.search(r"\d{4}-\d{2}-\d{2}", context)
             hint_dates = {x["date"] for x in dateres.hints(text, session_date)["dates"]}
             for dk in ("pickup_date", "return_date"):
                 if dk in s2 and s2[dk] not in hint_dates and s2[dk] not in context and (hint_dates or not has_date_words):
@@ -255,7 +263,10 @@ class NLU:
             return None, errs, repaired
         if not clean:
             return None, ["no valid intents"], repaired
-        oos = bool(raw.get("out_of_scope")) or any(i["intent"] == "out_of_scope" for i in clean)
+        oos_intent = any(i["intent"] == "out_of_scope" for i in clean)
+        rental = any(i["intent"] != "out_of_scope" for i in clean)
+        # run 3: the flag was often set next to a valid request, adding a needless refusal sentence
+        oos = oos_intent or (bool(raw.get("out_of_scope")) and not rental)
         return {"intents": clean, "memory": mem, "out_of_scope": oos}, [], repaired
 
     def _check_slot(self, k, v):
