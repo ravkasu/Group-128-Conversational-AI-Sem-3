@@ -10,3 +10,5 @@ runs/
 # NOTE: logs/servicemate.jsonl from the FINAL runs must be committed (unedited).
 
 .venv/
+
+site/_build/
