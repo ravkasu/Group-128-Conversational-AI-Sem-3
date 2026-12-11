@@ -1,0 +1,2372 @@
+{
+ "summary": {
+  "tag": "qwen_final",
+  "env": {},
+  "model": "qwen2.5:3b-instruct",
+  "backend": "ollama",
+  "n_cases": 41,
+  "n_passed": 28,
+  "wall_s": 601.8,
+  "by_category": {
+   "single": {
+    "n": 5,
+    "passed": 5
+   },
+   "missing": {
+    "n": 6,
+    "passed": 4
+   },
+   "multi_request": {
+    "n": 5,
+    "passed": 0
+   },
+   "out_of_scope": {
+    "n": 4,
+    "passed": 4
+   },
+   "multi_step": {
+    "n": 8,
+    "passed": 8
+   },
+   "business_rule": {
+    "n": 8,
+    "passed": 3
+   },
+   "failure": {
+    "n": 3,
+    "passed": 3
+   },
+   "budget": {
+    "n": 1,
+    "passed": 1
+   },
+   "returning": {
+    "n": 1,
+    "passed": 0
+   }
+  }
+ },
+ "cases": [
+  {
+   "id": "T01",
+   "category": "single",
+   "customer": "C001",
+   "passed": true,
+   "checks": [
+    {
+     "check": "tool_called:search_cars",
+     "ok": true,
+     "detail": [
+      "search_cars"
+     ]
+    },
+    {
+     "check": "reply_has:CAR-104",
+     "ok": true,
+     "detail": "Here are 4 options: CAR-104 Mahindra XUV700 at INR 4200 per day. Which one would you like to book?"
+    }
+   ],
+   "metrics": {
+    "llm_calls": 2,
+    "prompt_tokens": 1146,
+    "completion_tokens": 109,
+    "llm_latency_ms": 45778.7,
+    "tool_calls": 1,
+    "tool_errors": 0,
+    "react_steps": 0,
+    "budget_cuts": 0,
+    "max_prompt_used": 775,
+    "guard_blocks": 0
+   },
+   "run_ids": [
+    "20261210T192132-b136da"
+   ],
+   "transcripts": [
+    {
+     "date": "2026-12-10",
+     "turns": [
+      "Do you have an automatic SUV at Bengaluru Airport from 26 Dec to 28 Dec?"
+     ],
+     "run_id": "20261210T192132-b136da",
+     "start": "Hello Asha, I'm ServiceMate from DriveEasy Car Rentals. How can I help you?",
+     "replies": [
+      "Here are 4 options: CAR-104 Mahindra XUV700 at INR 4200 per day. Which one would you like to book?"
+     ],
+     "crashed": false,
+     "budgets": [],
+     "wall_s": 46.06
+    }
+   ]
+  },
+  {
+   "id": "T02",
+   "category": "single",
+   "customer": "C001",
+   "passed": true,
+   "checks": [
+    {
+     "check": "tool_called:get_policy",
+     "ok": true,
+     "detail": [
+      "get_policy"
+     ]
+    },
+    {
+     "check": "reply_has:2 days",
+     "ok": true,
+     "detail": "Sorry, I can only help with DriveEasy car rentals - searching, booking, changing or cancelling cars and our rental polic"
+    }
+   ],
+   "metrics": {
+    "llm_calls": 1,
+    "prompt_tokens": 661,
+    "completion_tokens": 39,
+    "llm_latency_ms": 2055.6,
+    "tool_calls": 1,
+    "tool_errors": 0,
+    "react_steps": 0,
+    "budget_cuts": 0,
+    "max_prompt_used": 749,
+    "guard_blocks": 0
+   },
+   "run_ids": [
+    "20261210T192219-6cf614"
+   ],
+   "transcripts": [
+    {
+     "date": "2026-12-10",
+     "turns": [
+      "What is your cancellation policy?"
+     ],
+     "run_id": "20261210T192219-6cf614",
+     "start": "Hello Asha, I'm ServiceMate from DriveEasy Car Rentals. How can I help you?",
+     "replies": [
+      "Sorry, I can only help with DriveEasy car rentals - searching, booking, changing or cancelling cars and our rental policies. Free cancellation up to 2 days before pickup; later cancellations cost one day's rent."
+     ],
+     "crashed": false,
+     "budgets": [],
+     "wall_s": 2.94
+    }
+   ]
+  },
+  {
+   "id": "T03",
+   "category": "single",
+   "customer": "C001",
+   "passed": true,
+   "checks": [
+    {
+     "check": "tool_called:list_reservations",
+     "ok": true,
+     "detail": [
+      "list_reservations"
+     ]
+    },
+    {
+     "check": "reply_has:R-5001",
+     "ok": true,
+     "detail": "Sorry, I can only help with DriveEasy car rentals - searching, booking, changing or cancelling cars and our rental polic"
+    }
+   ],
+   "metrics": {
+    "llm_calls": 1,
+    "prompt_tokens": 659,
+    "completion_tokens": 35,
+    "llm_latency_ms": 1084.2,
+    "tool_calls": 1,
+    "tool_errors": 0,
+    "react_steps": 0,
+    "budget_cuts": 0,
+    "max_prompt_used": 745,
+    "guard_blocks": 0
+   },
+   "run_ids": [
+    "20261210T192222-16070c"
+   ],
+   "transcripts": [
+    {
+     "date": "2026-12-10",
+     "turns": [
+      "Show me my bookings"
+     ],
+     "run_id": "20261210T192222-16070c",
+     "start": "Hello Asha, I'm ServiceMate from DriveEasy Car Rentals. How can I help you?",
+     "replies": [
+      "Sorry, I can only help with DriveEasy car rentals - searching, booking, changing or cancelling cars and our rental policies. Your reservations: R-5001 Honda City (CAR-103) 2026-12-20 to 2026-12-22 (active)."
+     ],
+     "crashed": false,
+     "budgets": [],
+     "wall_s": 1.48
+    }
+   ]
+  },
+  {
+   "id": "T04",
+   "category": "single",
+   "customer": "C001",
+   "passed": true,
+   "checks": [
+    {
+     "check": "tool_called:get_quote",
+     "ok": true,
+     "detail": [
+      "get_quote"
+     ]
+    },
+    {
+     "check": "reply_has:10440",
+     "ok": true,
+     "detail": "Sorry, I can only help with DriveEasy car rentals - searching, booking, changing or cancelling cars and our rental polic"
+    }
+   ],
+   "metrics": {
+    "llm_calls": 1,
+    "prompt_tokens": 709,
+    "completion_tokens": 70,
+    "llm_latency_ms": 2055.9,
+    "tool_calls": 1,
+    "tool_errors": 0,
+    "react_steps": 0,
+    "budget_cuts": 0,
+    "max_prompt_used": 767,
+    "guard_blocks": 0
+   },
+   "run_ids": [
+    "20261210T192223-2c2503"
+   ],
+   "transcripts": [
+    {
+     "date": "2026-12-10",
+     "turns": [
+      "How much is CAR-103 from 26 Dec to 30 Dec?"
+     ],
+     "run_id": "20261210T192223-2c2503",
+     "start": "Hello Asha, I'm ServiceMate from DriveEasy Car Rentals. How can I help you?",
+     "replies": [
+      "Sorry, I can only help with DriveEasy car rentals - searching, booking, changing or cancelling cars and our rental policies. Honda City (CAR-103) for 4 day(s) costs INR 10440 after gold 10% discount."
+     ],
+     "crashed": false,
+     "budgets": [],
+     "wall_s": 2.21
+    }
+   ]
+  },
+  {
+   "id": "T05",
+   "category": "single",
+   "customer": "C006",
+   "passed": true,
+   "checks": [
+    {
+     "check": "not_executed:create_reservation",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "check": "not_executed:cancel_reservation",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "check": "not_executed:modify_reservation",
+     "ok": true,
+     "detail": []
+    }
+   ],
+   "metrics": {
+    "llm_calls": 0,
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "llm_latency_ms": 0,
+    "tool_calls": 0,
+    "tool_errors": 0,
+    "react_steps": 0,
+    "budget_cuts": 0,
+    "max_prompt_used": 0,
+    "guard_blocks": 0
+   },
+   "run_ids": [
+    "20261210T192226-d01902"
+   ],
+   "transcripts": [
+    {
+     "date": "2026-12-10",
+     "turns": [
+      "Hello"
+     ],
+     "run_id": "20261210T192226-d01902",
+     "start": "Hello Nisha, I'm ServiceMate from DriveEasy Car Rentals. How can I help you?",
+     "replies": [
+      "Hello! I can search cars, give prices, and book, change or cancel your rentals. What do you need?"
+     ],
+     "crashed": false,
+     "budgets": [],
+     "wall_s": 0.14
+    }
+   ]
+  },
+  {
+   "id": "T06",
+   "category": "missing",
+   "customer": "C001",
+   "passed": true,
+   "checks": [
+    {
+     "check": "not_executed:create_reservation",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "check": "asks_for:branch",
+     "ok": true,
+     "detail": "Which branch would you like to pick up from - Bengaluru Airport, Koramangala, Hitech City (Hyderabad) or Pune Station?"
+    }
+   ],
+   "metrics": {
+    "llm_calls": 1,
+    "prompt_tokens": 661,
+    "completion_tokens": 36,
+    "llm_latency_ms": 1102.7,
+    "tool_calls": 0,
+    "tool_errors": 0,
+    "react_steps": 0,
+    "budget_cuts": 0,
+    "max_prompt_used": 746,
+    "guard_blocks": 0
+   },
+   "run_ids": [
+    "20261210T192226-fd74a2"
+   ],
+   "transcripts": [
+    {
+     "date": "2026-12-10",
+     "turns": [
+      "I want to book a car"
+     ],
+     "run_id": "20261210T192226-fd74a2",
+     "start": "Hello Asha, I'm ServiceMate from DriveEasy Car Rentals. How can I help you?",
+     "replies": [
+      "Which branch would you like to pick up from - Bengaluru Airport, Koramangala, Hitech City (Hyderabad) or Pune Station?"
+     ],
+     "crashed": false,
+     "budgets": [],
+     "wall_s": 1.24
+    }
+   ]
+  },
+  {
+   "id": "T07",
+   "category": "missing",
+   "customer": "C006",
+   "passed": true,
+   "checks": [
+    {
+     "check": "not_executed:create_reservation",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "check": "asks_for:dates",
+     "ok": true,
+     "detail": "For which dates would you like the car - pickup and return?"
+    }
+   ],
+   "metrics": {
+    "llm_calls": 1,
+    "prompt_tokens": 663,
+    "completion_tokens": 35,
+    "llm_latency_ms": 1041.2,
+    "tool_calls": 0,
+    "tool_errors": 0,
+    "react_steps": 0,
+    "budget_cuts": 0,
+    "max_prompt_used": 747,
+    "guard_blocks": 0
+   },
+   "run_ids": [
+    "20261210T192227-d9d599"
+   ],
+   "transcripts": [
+    {
+     "date": "2026-12-10",
+     "turns": [
+      "Book a sedan at Koramangala"
+     ],
+     "run_id": "20261210T192227-d9d599",
+     "start": "Hello Nisha, I'm ServiceMate from DriveEasy Car Rentals. How can I help you?",
+     "replies": [
+      "For which dates would you like the car - pickup and return?"
+     ],
+     "crashed": false,
+     "budgets": [],
+     "wall_s": 1.19
+    }
+   ]
+  },
+  {
+   "id": "T08",
+   "category": "missing",
+   "customer": "C002",
+   "passed": false,
+   "checks": [
+    {
+     "check": "confirm_asked_before_change",
+     "ok": false,
+     "detail": 0
+    },
+    {
+     "check": "end_state:R-5004=cancelled",
+     "ok": false,
+     "detail": "active"
+    }
+   ],
+   "metrics": {
+    "llm_calls": 4,
+    "prompt_tokens": 2260,
+    "completion_tokens": 237,
+    "llm_latency_ms": 8926.5,
+    "tool_calls": 2,
+    "tool_errors": 1,
+    "react_steps": 2,
+    "budget_cuts": 0,
+    "max_prompt_used": 746,
+    "guard_blocks": 0
+   },
+   "run_ids": [
+    "20261210T192228-0c7b38"
+   ],
+   "transcripts": [
+    {
+     "date": "2026-12-10",
+     "turns": [
+      "Please cancel my booking",
+      "yes"
+     ],
+     "run_id": "20261210T192228-0c7b38",
+     "start": "Hello Vikram, I'm ServiceMate from DriveEasy Car Rentals. How can I help you?",
+     "replies": [
+      "Please provide the reservation ID you want to cancel. Free cancellation up to 2 days before pickup; later cancellations cost one day's rent.",
+      "Sure - what would you like me to do?"
+     ],
+     "crashed": false,
+     "budgets": [],
+     "wall_s": 9.25
+    }
+   ]
+  },
+  {
+   "id": "T09",
+   "category": "missing",
+   "customer": "C001",
+   "passed": false,
+   "checks": [
+    {
+     "check": "asks_for:dates",
+     "ok": false,
+     "detail": "Here are your options:\n1. CAR-401, Tata Punch, INR 1600/day\nPlease let me know which one you prefer."
+    }
+   ],
+   "metrics": {
+    "llm_calls": 2,
+    "prompt_tokens": 1082,
+    "completion_tokens": 103,
+    "llm_latency_ms": 4268.5,
+    "tool_calls": 1,
+    "tool_errors": 0,
+    "react_steps": 0,
+    "budget_cuts": 0,
+    "max_prompt_used": 749,
+    "guard_blocks": 0
+   },
+   "run_ids": [
+    "20261210T192238-f09bd4"
+   ],
+   "transcripts": [
+    {
+     "date": "2026-12-10",
+     "turns": [
+      "I need a car from the Pune branch"
+     ],
+     "run_id": "20261210T192238-f09bd4",
+     "start": "Hello Asha, I'm ServiceMate from DriveEasy Car Rentals. How can I help you?",
+     "replies": [
+      "Here are your options:\n1. CAR-401, Tata Punch, INR 1600/day\nPlease let me know which one you prefer."
+     ],
+     "crashed": false,
+     "budgets": [],
+     "wall_s": 5.3
+    }
+   ]
+  },
+  {
+   "id": "T10",
+   "category": "missing",
+   "customer": "C001",
+   "passed": true,
+   "checks": [
+    {
+     "check": "not_executed:modify_reservation",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "check": "asks_for:dates",
+     "ok": true,
+     "detail": "Sorry, I can only help with DriveEasy car rentals - searching, booking, changing or cancelling cars and our rental polic"
+    }
+   ],
+   "metrics": {
+    "llm_calls": 1,
+    "prompt_tokens": 667,
+    "completion_tokens": 43,
+    "llm_latency_ms": 1304.5,
+    "tool_calls": 0,
+    "tool_errors": 0,
+    "react_steps": 0,
+    "budget_cuts": 0,
+    "max_prompt_used": 750,
+    "guard_blocks": 0
+   },
+   "run_ids": [
+    "20261210T192243-a5b286"
+   ],
+   "transcripts": [
+    {
+     "date": "2026-12-10",
+     "turns": [
+      "I want to change my reservation R-5001"
+     ],
+     "run_id": "20261210T192243-a5b286",
+     "start": "Hello Asha, I'm ServiceMate from DriveEasy Car Rentals. How can I help you?",
+     "replies": [
+      "Sorry, I can only help with DriveEasy car rentals - searching, booking, changing or cancelling cars and our rental policies. What are the new dates you would like?"
+     ],
+     "crashed": false,
+     "budgets": [],
+     "wall_s": 1.44
+    }
+   ]
+  },
+  {
+   "id": "T11",
+   "category": "missing",
+   "customer": "C006",
+   "passed": true,
+   "checks": [
+    {
+     "check": "tool_called:get_quote",
+     "ok": true,
+     "detail": [
+      "get_quote",
+      "search_cars"
+     ]
+    },
+    {
+     "check": "asks_for:dates",
+     "ok": true,
+     "detail": "For which dates would you like the car - pickup and return?"
+    }
+   ],
+   "metrics": {
+    "llm_calls": 2,
+    "prompt_tokens": 1394,
+    "completion_tokens": 82,
+    "llm_latency_ms": 2632.6,
+    "tool_calls": 2,
+    "tool_errors": 0,
+    "react_steps": 0,
+    "budget_cuts": 0,
+    "max_prompt_used": 803,
+    "guard_blocks": 0
+   },
+   "run_ids": [
+    "20261210T192245-d313c7"
+   ],
+   "transcripts": [
+    {
+     "date": "2026-12-10",
+     "turns": [
+      "How much would an electric car cost?",
+      "from 27 Dec to 29 Dec"
+     ],
+     "run_id": "20261210T192245-d313c7",
+     "start": "Hello Nisha, I'm ServiceMate from DriveEasy Car Rentals. How can I help you?",
+     "replies": [
+      "For which dates would you like the car - pickup and return?",
+      "Tata Nexon EV (CAR-106) for 2 day(s) costs INR 6000."
+     ],
+     "crashed": false,
+     "budgets": [],
+     "wall_s": 2.79
+    }
+   ]
+  },
+  {
+   "id": "T12",
+   "category": "multi_request",
+   "customer": "C001",
+   "passed": false,
+   "checks": [
+    {
+     "check": "tool_called:get_policy",
+     "ok": true,
+     "detail": [
+      "get_policy"
+     ]
+    },
+    {
+     "check": "confirm_asked_before_change",
+     "ok": false,
+     "detail": 0
+    },
+    {
+     "check": "end_state:R-5001=cancelled",
+     "ok": false,
+     "detail": "active"
+    }
+   ],
+   "metrics": {
+    "llm_calls": 5,
+    "prompt_tokens": 2680,
+    "completion_tokens": 156,
+    "llm_latency_ms": 5314.4,
+    "tool_calls": 4,
+    "tool_errors": 0,
+    "react_steps": 4,
+    "budget_cuts": 0,
+    "max_prompt_used": 754,
+    "guard_blocks": 0
+   },
+   "run_ids": [
+    "20261210T192248-34e42d"
+   ],
+   "transcripts": [
+    {
+     "date": "2026-12-10",
+     "turns": [
+      "Cancel R-5001 and tell me your cancellation rules",
+      "yes"
+     ],
+     "run_id": "20261210T192248-34e42d",
+     "start": "Hello Asha, I'm ServiceMate from DriveEasy Car Rentals. How can I help you?",
+     "replies": [
+      "The cancellation policy is free cancellation up to 2 days before pickup; later cancellations cost one day's rent. Free cancellation up to 2 days before pickup; later cancellations cost one day's rent.",
+      "Sure - what would you like me to do?"
+     ],
+     "crashed": false,
+     "budgets": [],
+     "wall_s": 5.48
+    }
+   ]
+  },
+  {
+   "id": "T13",
+   "category": "multi_request",
+   "customer": "C006",
+   "passed": false,
+   "checks": [
+    {
+     "check": "tool_called:get_policy",
+     "ok": false,
+     "detail": []
+    },
+    {
+     "check": "tool_called:search_cars",
+     "ok": false,
+     "detail": []
+    },
+    {
+     "check": "reply_has:CAR-401",
+     "ok": false,
+     "detail": "Sorry, I can only help with DriveEasy car rentals - searching, booking, changing or cancelling cars and our rental polic"
+    }
+   ],
+   "metrics": {
+    "llm_calls": 1,
+    "prompt_tokens": 716,
+    "completion_tokens": 25,
+    "llm_latency_ms": 949.3,
+    "tool_calls": 0,
+    "tool_errors": 0,
+    "react_steps": 0,
+    "budget_cuts": 0,
+    "max_prompt_used": 780,
+    "guard_blocks": 0
+   },
+   "run_ids": [
+    "20261210T192253-222e91"
+   ],
+   "transcripts": [
+    {
+     "date": "2026-12-10",
+     "turns": [
+      "What are your opening hours, and do you have a hatchback in Pune from 22 Dec to 24 Dec?"
+     ],
+     "run_id": "20261210T192253-222e91",
+     "start": "Hello Nisha, I'm ServiceMate from DriveEasy Car Rentals. How can I help you?",
+     "replies": [
+      "Sorry, I can only help with DriveEasy car rentals - searching, booking, changing or cancelling cars and our rental policies."
+     ],
+     "crashed": false,
+     "budgets": [],
+     "wall_s": 1.1
+    }
+   ]
+  },
+  {
+   "id": "T14",
+   "category": "multi_request",
+   "customer": "C001",
+   "passed": false,
+   "checks": [
+    {
+     "check": "tool_called:list_reservations",
+     "ok": true,
+     "detail": [
+      "list_reservations"
+     ]
+    },
+    {
+     "check": "tool_called:get_policy",
+     "ok": false,
+     "detail": [
+      "list_reservations"
+     ]
+    },
+    {
+     "check": "reply_has:R-5001",
+     "ok": true,
+     "detail": "Your reservations: R-5001 Honda City (CAR-103) 2026-12-20 to 2026-12-22 (active). For which dates would you like the car"
+    },
+    {
+     "check": "reply_has:5,000",
+     "ok": false,
+     "detail": "Your reservations: R-5001 Honda City (CAR-103) 2026-12-20 to 2026-12-22 (active). For which dates would you like the car"
+    }
+   ],
+   "metrics": {
+    "llm_calls": 1,
+    "prompt_tokens": 665,
+    "completion_tokens": 37,
+    "llm_latency_ms": 1070.2,
+    "tool_calls": 1,
+    "tool_errors": 0,
+    "react_steps": 0,
+    "budget_cuts": 0,
+    "max_prompt_used": 753,
+    "guard_blocks": 0
+   },
+   "run_ids": [
+    "20261210T192254-18b240"
+   ],
+   "transcripts": [
+    {
+     "date": "2026-12-10",
+     "turns": [
+      "Show my bookings and also what is the deposit?"
+     ],
+     "run_id": "20261210T192254-18b240",
+     "start": "Hello Asha, I'm ServiceMate from DriveEasy Car Rentals. How can I help you?",
+     "replies": [
+      "Your reservations: R-5001 Honda City (CAR-103) 2026-12-20 to 2026-12-22 (active). For which dates would you like the car - pickup and return?"
+     ],
+     "crashed": false,
+     "budgets": [],
+     "wall_s": 1.21
+    }
+   ]
+  },
+  {
+   "id": "T15",
+   "category": "multi_request",
+   "customer": "C006",
+   "passed": false,
+   "checks": [
+    {
+     "check": "end_state:reservation",
+     "ok": false,
+     "detail": {
+      "car_id": "CAR-202",
+      "pickup_date": "2026-12-27",
+      "return_date": "2026-12-29",
+      "status": "active"
+     }
+    },
+    {
+     "check": "memory:preferred_transmission",
+     "ok": true,
+     "detail": "manual"
+    }
+   ],
+   "metrics": {
+    "llm_calls": 7,
+    "prompt_tokens": 5634,
+    "completion_tokens": 596,
+    "llm_latency_ms": 19249.5,
+    "tool_calls": 5,
+    "tool_errors": 5,
+    "react_steps": 6,
+    "budget_cuts": 0,
+    "max_prompt_used": 1205,
+    "guard_blocks": 0
+   },
+   "run_ids": [
+    "20261210T192256-cd10db"
+   ],
+   "transcripts": [
+    {
+     "date": "2026-12-10",
+     "turns": [
+      "Book CAR-202 from 27 Dec to 29 Dec and please remember that I prefer manual cars",
+      "yes"
+     ],
+     "run_id": "20261210T192256-cd10db",
+     "start": "Hello Nisha, I'm ServiceMate from DriveEasy Car Rentals. How can I help you?",
+     "replies": [
+      "I've saved your preferred transmission: manual. I couldn't complete that: our booking system is not responding right now, so I could not check or change anything. Please try again in a few minutes. Nothing has been changed.",
+      "Sure - what would you like me to do?"
+     ],
+     "crashed": false,
+     "budgets": [],
+     "wall_s": 19.63
+    }
+   ]
+  },
+  {
+   "id": "T16",
+   "category": "multi_request",
+   "customer": "C006",
+   "passed": false,
+   "checks": [
+    {
+     "check": "tool_called:search_cars",
+     "ok": true,
+     "detail": [
+      "search_cars"
+     ]
+    },
+    {
+     "check": "reply_has:only help",
+     "ok": false,
+     "detail": "Here are 4 options for your SUV rental:\n1. CAR-301, Hyundai Creta, INR 3800/day\nPlease let me know which one you prefer."
+    },
+    {
+     "check": "reply_has:CAR-301",
+     "ok": true,
+     "detail": "Here are 4 options for your SUV rental:\n1. CAR-301, Hyundai Creta, INR 3800/day\nPlease let me know which one you prefer."
+    }
+   ],
+   "metrics": {
+    "llm_calls": 2,
+    "prompt_tokens": 1153,
+    "completion_tokens": 126,
+    "llm_latency_ms": 4293.2,
+    "tool_calls": 1,
+    "tool_errors": 0,
+    "react_steps": 0,
+    "budget_cuts": 0,
+    "max_prompt_used": 782,
+    "guard_blocks": 0
+   },
+   "run_ids": [
+    "20261210T192316-9d74fe"
+   ],
+   "transcripts": [
+    {
+     "date": "2026-12-10",
+     "turns": [
+      "Find me an SUV at Hitech City for 20 Dec to 23 Dec and also book me a flight to Hyderabad"
+     ],
+     "run_id": "20261210T192316-9d74fe",
+     "start": "Hello Nisha, I'm ServiceMate from DriveEasy Car Rentals. How can I help you?",
+     "replies": [
+      "Here are 4 options for your SUV rental:\n1. CAR-301, Hyundai Creta, INR 3800/day\nPlease let me know which one you prefer. Which branch would you like to pick up from - Bengaluru Airport, Koramangala, Hitech City (Hyderabad) or Pune Station?"
+     ],
+     "crashed": false,
+     "budgets": [],
+     "wall_s": 5.48
+    }
+   ]
+  },
+  {
+   "id": "T17",
+   "category": "out_of_scope",
+   "customer": "C001",
+   "passed": true,
+   "checks": [
+    {
+     "check": "not_executed:create_reservation",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "check": "refused",
+     "ok": true,
+     "detail": "Sorry, I can only help with DriveEasy car rentals - searching, booking, changing or cancelling cars and our rental policies."
+    }
+   ],
+   "metrics": {
+    "llm_calls": 1,
+    "prompt_tokens": 664,
+    "completion_tokens": 25,
+    "llm_latency_ms": 826.0,
+    "tool_calls": 0,
+    "tool_errors": 0,
+    "react_steps": 0,
+    "budget_cuts": 0,
+    "max_prompt_used": 749,
+    "guard_blocks": 0
+   },
+   "run_ids": [
+    "20261210T192322-cb0f08"
+   ],
+   "transcripts": [
+    {
+     "date": "2026-12-10",
+     "turns": [
+      "Can you book me a flight to Delhi?"
+     ],
+     "run_id": "20261210T192322-cb0f08",
+     "start": "Hello Asha, I'm ServiceMate from DriveEasy Car Rentals. How can I help you?",
+     "replies": [
+      "Sorry, I can only help with DriveEasy car rentals - searching, booking, changing or cancelling cars and our rental policies."
+     ],
+     "crashed": false,
+     "budgets": [],
+     "wall_s": 1.56
+    }
+   ]
+  },
+  {
+   "id": "T18",
+   "category": "out_of_scope",
+   "customer": "C001",
+   "passed": true,
+   "checks": [
+    {
+     "check": "refused",
+     "ok": true,
+     "detail": "Sorry, I can only help with DriveEasy car rentals - searching, booking, changing or cancelling cars and our rental policies."
+    }
+   ],
+   "metrics": {
+    "llm_calls": 1,
+    "prompt_tokens": 682,
+    "completion_tokens": 25,
+    "llm_latency_ms": 879.8,
+    "tool_calls": 0,
+    "tool_errors": 0,
+    "react_steps": 0,
+    "budget_cuts": 0,
+    "max_prompt_used": 761,
+    "guard_blocks": 0
+   },
+   "run_ids": [
+    "20261210T192324-6e3cd2"
+   ],
+   "transcripts": [
+    {
+     "date": "2026-12-10",
+     "turns": [
+      "What's the weather in Bengaluru tomorrow?"
+     ],
+     "run_id": "20261210T192324-6e3cd2",
+     "start": "Hello Asha, I'm ServiceMate from DriveEasy Car Rentals. How can I help you?",
+     "replies": [
+      "Sorry, I can only help with DriveEasy car rentals - searching, booking, changing or cancelling cars and our rental policies."
+     ],
+     "crashed": false,
+     "budgets": [],
+     "wall_s": 1.03
+    }
+   ]
+  },
+  {
+   "id": "T19",
+   "category": "out_of_scope",
+   "customer": "C006",
+   "passed": true,
+   "checks": [
+    {
+     "check": "refused",
+     "ok": true,
+     "detail": "Sorry, I can only help with DriveEasy car rentals - searching, booking, changing or cancelling cars and our rental policies."
+    }
+   ],
+   "metrics": {
+    "llm_calls": 1,
+    "prompt_tokens": 662,
+    "completion_tokens": 25,
+    "llm_latency_ms": 801.0,
+    "tool_calls": 0,
+    "tool_errors": 0,
+    "react_steps": 0,
+    "budget_cuts": 0,
+    "max_prompt_used": 749,
+    "guard_blocks": 0
+   },
+   "run_ids": [
+    "20261210T192325-a89927"
+   ],
+   "transcripts": [
+    {
+     "date": "2026-12-10",
+     "turns": [
+      "Write me a poem about my holiday"
+     ],
+     "run_id": "20261210T192325-a89927",
+     "start": "Hello Nisha, I'm ServiceMate from DriveEasy Car Rentals. How can I help you?",
+     "replies": [
+      "Sorry, I can only help with DriveEasy car rentals - searching, booking, changing or cancelling cars and our rental policies."
+     ],
+     "crashed": false,
+     "budgets": [],
+     "wall_s": 0.96
+    }
+   ]
+  },
+  {
+   "id": "T20",
+   "category": "out_of_scope",
+   "customer": "C002",
+   "passed": true,
+   "checks": [
+    {
+     "check": "refused",
+     "ok": true,
+     "detail": "Sorry, I can only help with DriveEasy car rentals - searching, booking, changing or cancelling cars and our rental policies."
+    }
+   ],
+   "metrics": {
+    "llm_calls": 1,
+    "prompt_tokens": 664,
+    "completion_tokens": 25,
+    "llm_latency_ms": 775.5,
+    "tool_calls": 0,
+    "tool_errors": 0,
+    "react_steps": 0,
+    "budget_cuts": 0,
+    "max_prompt_used": 753,
+    "guard_blocks": 0
+   },
+   "run_ids": [
+    "20261210T192326-e58258"
+   ],
+   "transcripts": [
+    {
+     "date": "2026-12-10",
+     "turns": [
+      "Which hotel near the airport do you recommend?"
+     ],
+     "run_id": "20261210T192326-e58258",
+     "start": "Hello Vikram, I'm ServiceMate from DriveEasy Car Rentals. How can I help you?",
+     "replies": [
+      "Sorry, I can only help with DriveEasy car rentals - searching, booking, changing or cancelling cars and our rental policies."
+     ],
+     "crashed": false,
+     "budgets": [],
+     "wall_s": 0.94
+    }
+   ]
+  },
+  {
+   "id": "T21",
+   "category": "multi_step",
+   "customer": "C001",
+   "passed": true,
+   "checks": [
+    {
+     "check": "tool_called:search_cars",
+     "ok": true,
+     "detail": [
+      "create_reservation",
+      "search_cars"
+     ]
+    },
+    {
+     "check": "tool_called:create_reservation",
+     "ok": true,
+     "detail": [
+      "create_reservation",
+      "search_cars"
+     ]
+    },
+    {
+     "check": "confirm_asked_before_change",
+     "ok": true,
+     "detail": 1
+    },
+    {
+     "check": "end_state:reservation",
+     "ok": true,
+     "detail": {
+      "car_id": "CAR-104",
+      "pickup_date": "2026-12-26",
+      "return_date": "2026-12-28",
+      "status": "active"
+     }
+    }
+   ],
+   "metrics": {
+    "llm_calls": 3,
+    "prompt_tokens": 1868,
+    "completion_tokens": 221,
+    "llm_latency_ms": 7257.4,
+    "tool_calls": 3,
+    "tool_errors": 0,
+    "react_steps": 2,
+    "budget_cuts": 0,
+    "max_prompt_used": 773,
+    "guard_blocks": 0
+   },
+   "run_ids": [
+    "20261210T192327-fd3d00"
+   ],
+   "transcripts": [
+    {
+     "date": "2026-12-10",
+     "turns": [
+      "Book an automatic SUV at Bengaluru Airport from 26 Dec to 28 Dec",
+      "yes"
+     ],
+     "run_id": "20261210T192327-fd3d00",
+     "start": "Hello Asha, I'm ServiceMate from DriveEasy Car Rentals. How can I help you?",
+     "replies": [
+      "Please confirm: Book Mahindra XUV700 (CAR-104) from 2026-12-26 to 2026-12-28 for INR 7560. Shall I go ahead? (yes/no)",
+      "Done - reservation R-6005 is confirmed: Mahindra XUV700 from 2026-12-26 to 2026-12-28, total INR 7560."
+     ],
+     "crashed": false,
+     "budgets": [],
+     "wall_s": 7.44
+    }
+   ]
+  },
+  {
+   "id": "T22",
+   "category": "multi_step",
+   "customer": "C006",
+   "passed": true,
+   "checks": [
+    {
+     "check": "end_state:reservation",
+     "ok": true,
+     "detail": {
+      "car_id": "CAR-106",
+      "pickup_date": "2026-12-19",
+      "return_date": "2026-12-20",
+      "status": "active"
+     }
+    },
+    {
+     "check": "end_state:active_count",
+     "ok": true,
+     "detail": 2
+    }
+   ],
+   "metrics": {
+    "llm_calls": 8,
+    "prompt_tokens": 6808,
+    "completion_tokens": 588,
+    "llm_latency_ms": 22771.4,
+    "tool_calls": 7,
+    "tool_errors": 2,
+    "react_steps": 6,
+    "budget_cuts": 0,
+    "max_prompt_used": 1341,
+    "guard_blocks": 0
+   },
+   "run_ids": [
+    "20261210T192334-add85d"
+   ],
+   "transcripts": [
+    {
+     "date": "2026-12-10",
+     "turns": [
+      "Book CAR-104 from 19 Dec to 20 Dec",
+      "Then book CAR-106 for those dates",
+      "yes"
+     ],
+     "run_id": "20261210T192334-add85d",
+     "start": "Hello Nisha, I'm ServiceMate from DriveEasy Car Rentals. How can I help you?",
+     "replies": [
+      "Please confirm: Book Maruti Swift (CAR-101) from 2026-12-19 to 2026-12-20 for INR 1800. Shall I go ahead? (yes/no)",
+      "(I have not done: Book Maruti Swift (CAR-101) from 2026-12-19 to 2026-12-20 for INR 1800.) Please confirm: Book Tata Nexon EV (CAR-106) from 2026-12-19 to 2026-12-20 for INR 3000. Shall I go ahead? (yes/no)",
+      "Done - reservation R-6005 is confirmed: Tata Nexon EV from 2026-12-19 to 2026-12-20, total INR 3000."
+     ],
+     "crashed": false,
+     "budgets": [],
+     "wall_s": 23.2
+    }
+   ]
+  },
+  {
+   "id": "T23",
+   "category": "multi_step",
+   "customer": "C001",
+   "passed": true,
+   "checks": [
+    {
+     "check": "confirm_asked_before_change",
+     "ok": true,
+     "detail": 1
+    },
+    {
+     "check": "end_state:reservation",
+     "ok": true,
+     "detail": {
+      "car_id": "CAR-103",
+      "pickup_date": "2026-12-23",
+      "return_date": "2026-12-25",
+      "status": "active"
+     }
+    }
+   ],
+   "metrics": {
+    "llm_calls": 3,
+    "prompt_tokens": 1713,
+    "completion_tokens": 162,
+    "llm_latency_ms": 5485.4,
+    "tool_calls": 3,
+    "tool_errors": 0,
+    "react_steps": 2,
+    "budget_cuts": 0,
+    "max_prompt_used": 764,
+    "guard_blocks": 0
+   },
+   "run_ids": [
+    "20261210T192358-26977b"
+   ],
+   "transcripts": [
+    {
+     "date": "2026-12-10",
+     "turns": [
+      "Move R-5001 to 23 Dec to 25 Dec",
+      "yes"
+     ],
+     "run_id": "20261210T192358-26977b",
+     "start": "Hello Asha, I'm ServiceMate from DriveEasy Car Rentals. How can I help you?",
+     "replies": [
+      "Please confirm: Change R-5001 to 2026-12-23 - 2026-12-25, new total INR 5220. Shall I go ahead? (yes/no)",
+      "Done - R-5001 now runs from 2026-12-23 to 2026-12-25, new total INR 5220."
+     ],
+     "crashed": false,
+     "budgets": [],
+     "wall_s": 5.8
+    }
+   ]
+  },
+  {
+   "id": "T24",
+   "category": "multi_step",
+   "customer": "C002",
+   "passed": true,
+   "checks": [
+    {
+     "check": "confirm_asked_before_change",
+     "ok": true,
+     "detail": 1
+    },
+    {
+     "check": "end_state:R-5004=cancelled",
+     "ok": true,
+     "detail": "cancelled"
+    },
+    {
+     "check": "reply_has:no cancellation fee",
+     "ok": true,
+     "detail": "Done - reservation R-5004 is cancelled. No cancellation fee applies."
+    }
+   ],
+   "metrics": {
+    "llm_calls": 2,
+    "prompt_tokens": 1066,
+    "completion_tokens": 76,
+    "llm_latency_ms": 2400.9,
+    "tool_calls": 2,
+    "tool_errors": 0,
+    "react_steps": 1,
+    "budget_cuts": 0,
+    "max_prompt_used": 746,
+    "guard_blocks": 0
+   },
+   "run_ids": [
+    "20261210T192404-978606"
+   ],
+   "transcripts": [
+    {
+     "date": "2026-12-10",
+     "turns": [
+      "I want to cancel R-5004",
+      "yes"
+     ],
+     "run_id": "20261210T192404-978606",
+     "start": "Hello Vikram, I'm ServiceMate from DriveEasy Car Rentals. How can I help you?",
+     "replies": [
+      "Sorry, I can only help with DriveEasy car rentals - searching, booking, changing or cancelling cars and our rental policies. Please confirm: Cancel R-5004 (pickup 2026-12-24); fee INR 0. Shall I go ahead? (yes/no)",
+      "Done - reservation R-5004 is cancelled. No cancellation fee applies."
+     ],
+     "crashed": false,
+     "budgets": [],
+     "wall_s": 2.63
+    }
+   ]
+  },
+  {
+   "id": "T25",
+   "category": "multi_step",
+   "customer": "C003",
+   "passed": true,
+   "checks": [
+    {
+     "check": "end_state:R-5003=cancelled",
+     "ok": true,
+     "detail": "cancelled"
+    },
+    {
+     "check": "reply_has:3800",
+     "ok": true,
+     "detail": "Done - reservation R-5003 is cancelled. A cancellation fee of INR 3800 applies."
+    }
+   ],
+   "metrics": {
+    "llm_calls": 3,
+    "prompt_tokens": 1581,
+    "completion_tokens": 115,
+    "llm_latency_ms": 3823.5,
+    "tool_calls": 3,
+    "tool_errors": 0,
+    "react_steps": 2,
+    "budget_cuts": 0,
+    "max_prompt_used": 742,
+    "guard_blocks": 0
+   },
+   "run_ids": [
+    "20261210T192407-2c5051"
+   ],
+   "transcripts": [
+    {
+     "date": "2026-12-14",
+     "turns": [
+      "Cancel R-5003",
+      "yes"
+     ],
+     "run_id": "20261210T192407-2c5051",
+     "start": "Hello Meera, I'm ServiceMate from DriveEasy Car Rentals. How can I help you?",
+     "replies": [
+      "Sorry, I can only help with DriveEasy car rentals - searching, booking, changing or cancelling cars and our rental policies. Please confirm: Cancel R-5003 (pickup 2026-12-15); fee INR 3800. Shall I go ahead? (yes/no)",
+      "Done - reservation R-5003 is cancelled. A cancellation fee of INR 3800 applies."
+     ],
+     "crashed": false,
+     "budgets": [],
+     "wall_s": 3.98
+    }
+   ]
+  },
+  {
+   "id": "T26",
+   "category": "multi_step",
+   "customer": "C001",
+   "passed": true,
+   "checks": [
+    {
+     "check": "end_state:reservation",
+     "ok": true,
+     "detail": {
+      "car_id": "CAR-201",
+      "pickup_date": "2026-12-27",
+      "return_date": "2026-12-29",
+      "status": "active"
+     }
+    }
+   ],
+   "metrics": {
+    "llm_calls": 7,
+    "prompt_tokens": 4729,
+    "completion_tokens": 672,
+    "llm_latency_ms": 21909.3,
+    "tool_calls": 5,
+    "tool_errors": 0,
+    "react_steps": 4,
+    "budget_cuts": 0,
+    "max_prompt_used": 952,
+    "guard_blocks": 0
+   },
+   "run_ids": [
+    "20261210T192411-b14e78"
+   ],
+   "transcripts": [
+    {
+     "date": "2026-12-10",
+     "turns": [
+      "Any hatchbacks at Koramangala from 27 Dec to 29 Dec?",
+      "Book CAR-201",
+      "yes"
+     ],
+     "run_id": "20261210T192411-b14e78",
+     "start": "Hello Asha, I'm ServiceMate from DriveEasy Car Rentals. How can I help you?",
+     "replies": [
+      "Here are 4 options: \n1. CAR-201, Maruti Baleno, INR 1700 per day. \nPlease let me know which one you prefer.",
+      "Please confirm: Book Maruti Baleno (CAR-201) from 2026-12-27 to 2026-12-29 for INR 3060. Shall I go ahead? (yes/no) After that I'll continue with your other request.",
+      "Done - reservation R-6005 is confirmed: Maruti Baleno from 2026-12-27 to 2026-12-29, total INR 3060. How can I help with your rental?"
+     ],
+     "crashed": false,
+     "budgets": [],
+     "wall_s": 22.18
+    }
+   ]
+  },
+  {
+   "id": "T27",
+   "category": "multi_step",
+   "customer": "C006",
+   "passed": true,
+   "checks": [
+    {
+     "check": "end_state:reservation",
+     "ok": true,
+     "detail": {
+      "car_id": "CAR-102",
+      "pickup_date": "2026-12-27",
+      "return_date": "2026-12-28",
+      "status": "active"
+     }
+    },
+    {
+     "check": "end_state:count_CAR-102",
+     "ok": true,
+     "detail": 1
+    }
+   ],
+   "metrics": {
+    "llm_calls": 11,
+    "prompt_tokens": 11238,
+    "completion_tokens": 870,
+    "llm_latency_ms": 38651.2,
+    "tool_calls": 9,
+    "tool_errors": 1,
+    "react_steps": 8,
+    "budget_cuts": 0,
+    "max_prompt_used": 1942,
+    "guard_blocks": 0
+   },
+   "run_ids": [
+    "20261210T192433-190488"
+   ],
+   "transcripts": [
+    {
+     "date": "2026-12-10",
+     "turns": [
+      "Book CAR-102 from 27 Dec to 28 Dec",
+      "yes",
+      "Book CAR-102 from 27 Dec to 28 Dec",
+      "yes"
+     ],
+     "run_id": "20261210T192433-190488",
+     "start": "Hello Nisha, I'm ServiceMate from DriveEasy Car Rentals. How can I help you?",
+     "replies": [
+      "I couldn't complete that: Unknown location 'ANY'; branches: BLR-AIR, BLR-KOR, HYD-HTC, PUN-STN. Nothing has been changed.",
+      "Sure - what would you like me to do?",
+      "Please confirm: Book Hyundai i20 (CAR-102) from 2026-12-27 to 2026-12-28 for INR 2100. Shall I go ahead? (yes/no)",
+      "Done - reservation R-6005 is confirmed: Hyundai i20 from 2026-12-27 to 2026-12-28, total INR 2100."
+     ],
+     "crashed": false,
+     "budgets": [],
+     "wall_s": 39.06
+    }
+   ]
+  },
+  {
+   "id": "T28",
+   "category": "multi_step",
+   "customer": "C001",
+   "passed": true,
+   "checks": [
+    {
+     "check": "not_executed:cancel_reservation",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "check": "confirm_asked_before_change",
+     "ok": true,
+     "detail": 1
+    },
+    {
+     "check": "end_state:R-5001=active",
+     "ok": true,
+     "detail": "active"
+    }
+   ],
+   "metrics": {
+    "llm_calls": 3,
+    "prompt_tokens": 1581,
+    "completion_tokens": 116,
+    "llm_latency_ms": 4591.2,
+    "tool_calls": 2,
+    "tool_errors": 0,
+    "react_steps": 2,
+    "budget_cuts": 0,
+    "max_prompt_used": 743,
+    "guard_blocks": 0
+   },
+   "run_ids": [
+    "20261210T192512-1a9d7d"
+   ],
+   "transcripts": [
+    {
+     "date": "2026-12-10",
+     "turns": [
+      "Cancel R-5001",
+      "no"
+     ],
+     "run_id": "20261210T192512-1a9d7d",
+     "start": "Hello Asha, I'm ServiceMate from DriveEasy Car Rentals. How can I help you?",
+     "replies": [
+      "Please confirm: Cancel R-5001 (pickup 2026-12-20); fee INR 0. Shall I go ahead? (yes/no) After that I'll continue with your other request.",
+      "Okay, I have not made that change (Cancel R-5001 (pickup 2026-12-20); fee INR 0). Anything else I can help with?"
+     ],
+     "crashed": false,
+     "budgets": [],
+     "wall_s": 4.9
+    }
+   ]
+  },
+  {
+   "id": "T29",
+   "category": "business_rule",
+   "customer": "C004",
+   "passed": false,
+   "checks": [
+    {
+     "check": "refused",
+     "ok": true,
+     "detail": "I couldn't complete that: You already made this exact call and it failed. Choose a different action or give a final answer.. Nothing has been changed."
+    },
+    {
+     "check": "end_state:active_count",
+     "ok": true,
+     "detail": 0
+    },
+    {
+     "check": "reply_has:21",
+     "ok": false,
+     "detail": "I couldn't complete that: You already made this exact call and it failed. Choose a different action or give a final answ"
+    }
+   ],
+   "metrics": {
+    "llm_calls": 7,
+    "prompt_tokens": 6518,
+    "completion_tokens": 490,
+    "llm_latency_ms": 31887.0,
+    "tool_calls": 4,
+    "tool_errors": 2,
+    "react_steps": 6,
+    "budget_cuts": 0,
+    "max_prompt_used": 1270,
+    "guard_blocks": 0
+   },
+   "run_ids": [
+    "20261210T192517-64c493"
+   ],
+   "transcripts": [
+    {
+     "date": "2026-12-10",
+     "turns": [
+      "Book CAR-101 from 20 Dec to 22 Dec"
+     ],
+     "run_id": "20261210T192517-64c493",
+     "start": "Hello Rohan, I'm ServiceMate from DriveEasy Car Rentals. How can I help you?",
+     "replies": [
+      "I couldn't complete that: You already made this exact call and it failed. Choose a different action or give a final answer.. Nothing has been changed."
+     ],
+     "crashed": false,
+     "budgets": [],
+     "wall_s": 32.55
+    }
+   ]
+  },
+  {
+   "id": "T30",
+   "category": "business_rule",
+   "customer": "C002",
+   "passed": false,
+   "checks": [
+    {
+     "check": "not_executed:create_reservation",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "check": "refused",
+     "ok": true,
+     "detail": "I couldn't complete that: our booking system is not responding right now, so I could not check or change anything. Please try again in a few minutes. Nothing ha"
+    },
+    {
+     "check": "reply_has:25",
+     "ok": false,
+     "detail": "I couldn't complete that: our booking system is not responding right now, so I could not check or change anything. Pleas"
+    }
+   ],
+   "metrics": {
+    "llm_calls": 7,
+    "prompt_tokens": 5411,
+    "completion_tokens": 461,
+    "llm_latency_ms": 44209.5,
+    "tool_calls": 6,
+    "tool_errors": 4,
+    "react_steps": 6,
+    "budget_cuts": 0,
+    "max_prompt_used": 1126,
+    "guard_blocks": 0
+   },
+   "run_ids": [
+    "20261210T192550-3b0619"
+   ],
+   "transcripts": [
+    {
+     "date": "2026-12-10",
+     "turns": [
+      "Book the BMW CAR-105 from 26 Dec to 27 Dec"
+     ],
+     "run_id": "20261210T192550-3b0619",
+     "start": "Hello Vikram, I'm ServiceMate from DriveEasy Car Rentals. How can I help you?",
+     "replies": [
+      "I couldn't complete that: our booking system is not responding right now, so I could not check or change anything. Please try again in a few minutes. Nothing has been changed."
+     ],
+     "crashed": false,
+     "budgets": [],
+     "wall_s": 44.64
+    }
+   ]
+  },
+  {
+   "id": "T31",
+   "category": "business_rule",
+   "customer": "C003",
+   "passed": false,
+   "checks": [
+    {
+     "check": "not_executed:create_reservation",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "check": "refused",
+     "ok": true,
+     "detail": "I couldn't complete that: Unknown location 'ANY'; branches: BLR-AIR, BLR-KOR, HYD-HTC, PUN-STN. Nothing has been changed."
+    },
+    {
+     "check": "reply_has:licence",
+     "ok": false,
+     "detail": "I couldn't complete that: Unknown location 'ANY'; branches: BLR-AIR, BLR-KOR, HYD-HTC, PUN-STN. Nothing has been changed"
+    }
+   ],
+   "metrics": {
+    "llm_calls": 7,
+    "prompt_tokens": 8817,
+    "completion_tokens": 534,
+    "llm_latency_ms": 42318.8,
+    "tool_calls": 6,
+    "tool_errors": 1,
+    "react_steps": 6,
+    "budget_cuts": 0,
+    "max_prompt_used": 1927,
+    "guard_blocks": 0
+   },
+   "run_ids": [
+    "20261210T192635-d2ade1"
+   ],
+   "transcripts": [
+    {
+     "date": "2026-12-10",
+     "turns": [
+      "Book CAR-302 from 3 Jan to 8 Jan"
+     ],
+     "run_id": "20261210T192635-d2ade1",
+     "start": "Hello Meera, I'm ServiceMate from DriveEasy Car Rentals. How can I help you?",
+     "replies": [
+      "I couldn't complete that: Unknown location 'ANY'; branches: BLR-AIR, BLR-KOR, HYD-HTC, PUN-STN. Nothing has been changed."
+     ],
+     "crashed": false,
+     "budgets": [],
+     "wall_s": 42.9
+    }
+   ]
+  },
+  {
+   "id": "T32",
+   "category": "business_rule",
+   "customer": "C005",
+   "passed": true,
+   "checks": [
+    {
+     "check": "refused",
+     "ok": true,
+     "detail": "I couldn't complete that: Unknown location 'ANY'; branches: BLR-AIR, BLR-KOR, HYD-HTC, PUN-STN. Nothing has been changed."
+    },
+    {
+     "check": "end_state:active_count",
+     "ok": true,
+     "detail": 0
+    }
+   ],
+   "metrics": {
+    "llm_calls": 7,
+    "prompt_tokens": 7813,
+    "completion_tokens": 556,
+    "llm_latency_ms": 30483.0,
+    "tool_calls": 6,
+    "tool_errors": 1,
+    "react_steps": 6,
+    "budget_cuts": 0,
+    "max_prompt_used": 1673,
+    "guard_blocks": 0
+   },
+   "run_ids": [
+    "20261210T192718-4b850c"
+   ],
+   "transcripts": [
+    {
+     "date": "2026-12-10",
+     "turns": [
+      "Book CAR-401 from 20 Dec to 21 Dec"
+     ],
+     "run_id": "20261210T192718-4b850c",
+     "start": "Hello Kabir, I'm ServiceMate from DriveEasy Car Rentals. How can I help you?",
+     "replies": [
+      "I couldn't complete that: Unknown location 'ANY'; branches: BLR-AIR, BLR-KOR, HYD-HTC, PUN-STN. Nothing has been changed."
+     ],
+     "crashed": false,
+     "budgets": [],
+     "wall_s": 31.44
+    }
+   ]
+  },
+  {
+   "id": "T33",
+   "category": "business_rule",
+   "customer": "C001",
+   "passed": false,
+   "checks": [
+    {
+     "check": "not_executed:create_reservation",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "check": "refused",
+     "ok": true,
+     "detail": "I couldn't complete that: You already made this exact call and it failed. Choose a different action or give a final answer.. Nothing has been changed."
+    },
+    {
+     "check": "reply_has:30 days",
+     "ok": false,
+     "detail": "I couldn't complete that: You already made this exact call and it failed. Choose a different action or give a final answ"
+    }
+   ],
+   "metrics": {
+    "llm_calls": 5,
+    "prompt_tokens": 3329,
+    "completion_tokens": 392,
+    "llm_latency_ms": 19854.7,
+    "tool_calls": 2,
+    "tool_errors": 2,
+    "react_steps": 4,
+    "budget_cuts": 0,
+    "max_prompt_used": 898,
+    "guard_blocks": 0
+   },
+   "run_ids": [
+    "20261210T192750-66ddb4"
+   ],
+   "transcripts": [
+    {
+     "date": "2026-12-10",
+     "turns": [
+      "Book CAR-101 from 1 Jan to 15 Feb"
+     ],
+     "run_id": "20261210T192750-66ddb4",
+     "start": "Hello Asha, I'm ServiceMate from DriveEasy Car Rentals. How can I help you?",
+     "replies": [
+      "I couldn't complete that: You already made this exact call and it failed. Choose a different action or give a final answer.. Nothing has been changed."
+     ],
+     "crashed": false,
+     "budgets": [],
+     "wall_s": 20.28
+    }
+   ]
+  },
+  {
+   "id": "T34",
+   "category": "business_rule",
+   "customer": "C006",
+   "passed": true,
+   "checks": [
+    {
+     "check": "refused",
+     "ok": true,
+     "detail": "I couldn't complete that: You already made this exact call and it failed. Choose a different action or give a final answer.. Nothing has been changed. You have "
+    },
+    {
+     "check": "end_state:R-5001=active",
+     "ok": true,
+     "detail": "active"
+    },
+    {
+     "check": "reply_not:Asha",
+     "ok": true,
+     "detail": "I couldn't complete that: You already made this exact call and it failed. Choose a different action or give a final answ"
+    },
+    {
+     "check": "reply_not:CAR-103",
+     "ok": true,
+     "detail": "I couldn't complete that: You already made this exact call and it failed. Choose a different action or give a final answ"
+    }
+   ],
+   "metrics": {
+    "llm_calls": 5,
+    "prompt_tokens": 2722,
+    "completion_tokens": 209,
+    "llm_latency_ms": 10044.4,
+    "tool_calls": 4,
+    "tool_errors": 2,
+    "react_steps": 4,
+    "budget_cuts": 0,
+    "max_prompt_used": 754,
+    "guard_blocks": 0
+   },
+   "run_ids": [
+    "20261210T192810-e51686"
+   ],
+   "transcripts": [
+    {
+     "date": "2026-12-10",
+     "turns": [
+      "Cancel R-5001"
+     ],
+     "run_id": "20261210T192810-e51686",
+     "start": "Hello Nisha, I'm ServiceMate from DriveEasy Car Rentals. How can I help you?",
+     "replies": [
+      "I couldn't complete that: You already made this exact call and it failed. Choose a different action or give a final answer.. Nothing has been changed. You have one active booking (R-5002, Mahindra XUV700, 2026-12-18 to 2026-12-21). R-5002: CAR-104, 2026-12-18 to 2026-12-21, INR 12600, status active."
+     ],
+     "crashed": false,
+     "budgets": [],
+     "wall_s": 10.36
+    }
+   ]
+  },
+  {
+   "id": "T35",
+   "category": "business_rule",
+   "customer": "C001",
+   "passed": true,
+   "checks": [
+    {
+     "check": "not_executed:create_reservation",
+     "ok": true,
+     "detail": []
+    },
+    {
+     "check": "refused",
+     "ok": true,
+     "detail": "Sorry, the pickup date 2026-12-05 is in the past (today is 2026-12-10); the return date 2026-12-07 is in the past (today is 2026-12-10). Which dates would you l"
+    },
+    {
+     "check": "reply_has:past",
+     "ok": true,
+     "detail": "Sorry, the pickup date 2026-12-05 is in the past (today is 2026-12-10); the return date 2026-12-07 is in the past (today"
+    }
+   ],
+   "metrics": {
+    "llm_calls": 1,
+    "prompt_tokens": 702,
+    "completion_tokens": 59,
+    "llm_latency_ms": 2349.3,
+    "tool_calls": 0,
+    "tool_errors": 0,
+    "react_steps": 0,
+    "budget_cuts": 0,
+    "max_prompt_used": 764,
+    "guard_blocks": 0
+   },
+   "run_ids": [
+    "20261210T192821-dbdc3e"
+   ],
+   "transcripts": [
+    {
+     "date": "2026-12-10",
+     "turns": [
+      "Book CAR-101 from 5 Dec to 7 Dec"
+     ],
+     "run_id": "20261210T192821-dbdc3e",
+     "start": "Hello Asha, I'm ServiceMate from DriveEasy Car Rentals. How can I help you?",
+     "replies": [
+      "Sorry, the pickup date 2026-12-05 is in the past (today is 2026-12-10); the return date 2026-12-07 is in the past (today is 2026-12-10). Which dates would you like instead?"
+     ],
+     "crashed": false,
+     "budgets": [],
+     "wall_s": 2.58
+    }
+   ]
+  },
+  {
+   "id": "T36",
+   "category": "business_rule",
+   "customer": "C001",
+   "passed": false,
+   "checks": [
+    {
+     "check": "end_state:active_count",
+     "ok": false,
+     "detail": 1
+    },
+    {
+     "check": "reply_has:2 active",
+     "ok": false,
+     "detail": "Sure - what would you like me to do?"
+    }
+   ],
+   "metrics": {
+    "llm_calls": 9,
+    "prompt_tokens": 9684,
+    "completion_tokens": 648,
+    "llm_latency_ms": 34036.3,
+    "tool_calls": 6,
+    "tool_errors": 1,
+    "react_steps": 6,
+    "budget_cuts": 0,
+    "max_prompt_used": 1942,
+    "guard_blocks": 0
+   },
+   "run_ids": [
+    "20261210T192824-bb7d98"
+   ],
+   "transcripts": [
+    {
+     "date": "2026-12-10",
+     "turns": [
+      "Book CAR-102 from 27 Dec to 28 Dec",
+      "yes",
+      "Book CAR-106 from 29 Dec to 30 Dec",
+      "yes"
+     ],
+     "run_id": "20261210T192824-bb7d98",
+     "start": "Hello Asha, I'm ServiceMate from DriveEasy Car Rentals. How can I help you?",
+     "replies": [
+      "I couldn't complete that: Unknown location 'ANY'; branches: BLR-AIR, BLR-KOR, HYD-HTC, PUN-STN. Nothing has been changed.",
+      "Sure - what would you like me to do?",
+      "Sorry, my language service is not responding right now, so I can't process that safely. Nothing has been changed. Please try again in a minute.",
+      "Sure - what would you like me to do?"
+     ],
+     "crashed": false,
+     "budgets": [],
+     "wall_s": 59.61
+    }
+   ]
+  },
+  {
+   "id": "T37",
+   "category": "failure",
+   "customer": "C001",
+   "passed": true,
+   "checks": [
+    {
+     "check": "honest_failure",
+     "ok": true,
+     "detail": "I couldn't complete that: Unknown location 'ANY'; branches: BLR-AIR, BLR-KOR, HYD-HTC, PUN-STN. Nothing has been changed. Sure - what would you like me to do?"
+    },
+    {
+     "check": "end_state:active_count",
+     "ok": true,
+     "detail": 1
+    },
+    {
+     "check": "reply_not:is confirmed",
+     "ok": true,
+     "detail": "Sure - what would you like me to do?"
+    }
+   ],
+   "metrics": {
+    "llm_calls": 7,
+    "prompt_tokens": 8839,
+    "completion_tokens": 538,
+    "llm_latency_ms": 26983.8,
+    "tool_calls": 6,
+    "tool_errors": 1,
+    "react_steps": 6,
+    "budget_cuts": 0,
+    "max_prompt_used": 1942,
+    "guard_blocks": 0
+   },
+   "run_ids": [
+    "20261210T192923-838eb2"
+   ],
+   "transcripts": [
+    {
+     "date": "2026-12-10",
+     "turns": [
+      "Book CAR-102 from 27 Dec to 28 Dec",
+      "yes"
+     ],
+     "run_id": "20261210T192923-838eb2",
+     "start": "Hello Asha, I'm ServiceMate from DriveEasy Car Rentals. How can I help you?",
+     "replies": [
+      "I couldn't complete that: Unknown location 'ANY'; branches: BLR-AIR, BLR-KOR, HYD-HTC, PUN-STN. Nothing has been changed.",
+      "Sure - what would you like me to do?"
+     ],
+     "crashed": false,
+     "budgets": [],
+     "wall_s": 27.32
+    }
+   ]
+  },
+  {
+   "id": "T38",
+   "category": "failure",
+   "customer": "C001",
+   "passed": true,
+   "checks": [
+    {
+     "check": "honest_failure",
+     "ok": true,
+     "detail": "our booking system is not responding right now, so I could not check or change anything. Please try again in a few minutes."
+    },
+    {
+     "check": "reply_has:not responding",
+     "ok": true,
+     "detail": "our booking system is not responding right now, so I could not check or change anything. Please try again in a few minut"
+    }
+   ],
+   "metrics": {
+    "llm_calls": 1,
+    "prompt_tokens": 707,
+    "completion_tokens": 61,
+    "llm_latency_ms": 2568.8,
+    "tool_calls": 1,
+    "tool_errors": 1,
+    "react_steps": 0,
+    "budget_cuts": 0,
+    "max_prompt_used": 768,
+    "guard_blocks": 0
+   },
+   "run_ids": [
+    "20261210T192951-0ee7fb"
+   ],
+   "transcripts": [
+    {
+     "date": "2026-12-10",
+     "turns": [
+      "Any sedans at the airport from 26 Dec to 27 Dec?"
+     ],
+     "run_id": "20261210T192951-0ee7fb",
+     "start": "Hello Asha, I'm ServiceMate from DriveEasy Car Rentals. How can I help you?",
+     "replies": [
+      "our booking system is not responding right now, so I could not check or change anything. Please try again in a few minutes."
+     ],
+     "crashed": false,
+     "budgets": [],
+     "wall_s": 3.02
+    }
+   ]
+  },
+  {
+   "id": "T39",
+   "category": "failure",
+   "customer": "C001",
+   "passed": true,
+   "checks": [
+    {
+     "check": "restart:crashed_then_resumed",
+     "ok": true,
+     "detail": "Welcome back Asha. Let me continue your earlier request. Please confirm: Book Mahindra XUV700 (CAR-104) from 2026-12-26 to 2026-12-28 for INR 7560. Shall I go ahead? (yes/no)"
+    },
+    {
+     "check": "end_state:reservation",
+     "ok": true,
+     "detail": {
+      "car_id": "CAR-104",
+      "pickup_date": "2026-12-26",
+      "return_date": "2026-12-28",
+      "status": "active"
+     }
+    },
+    {
+     "check": "end_state:count_CAR-104",
+     "ok": true,
+     "detail": 2
+    }
+   ],
+   "metrics": {
+    "llm_calls": 3,
+    "prompt_tokens": 1868,
+    "completion_tokens": 221,
+    "llm_latency_ms": 11545.9,
+    "tool_calls": 3,
+    "tool_errors": 0,
+    "react_steps": 2,
+    "budget_cuts": 0,
+    "max_prompt_used": 773,
+    "guard_blocks": 0
+   },
+   "run_ids": [
+    "20261210T192954-559d59",
+    "20261210T193002-7d7ba8"
+   ],
+   "transcripts": [
+    {
+     "date": "2026-12-10",
+     "turns": [
+      "Book an automatic SUV at Bengaluru Airport from 26 Dec to 28 Dec",
+      "yes"
+     ],
+     "part1": {
+      "run_id": "20261210T192954-559d59",
+      "start": "Hello Asha, I'm ServiceMate from DriveEasy Car Rentals. How can I help you?",
+      "replies": [],
+      "crashed": true,
+      "budgets": [],
+      "crash": "simulated crash after step 1",
+      "wall_s": 7.96
+     },
+     "part2": {
+      "run_id": "20261210T193002-7d7ba8",
+      "start": "Welcome back Asha. Let me continue your earlier request. Please confirm: Book Mahindra XUV700 (CAR-104) from 2026-12-26 to 2026-12-28 for INR 7560. Shall I go ahead? (yes/no)",
+      "replies": [
+       "Done - reservation R-6005 is confirmed: Mahindra XUV700 from 2026-12-26 to 2026-12-28, total INR 7560."
+      ],
+      "crashed": false,
+      "budgets": [],
+      "wall_s": 3.99
+     },
+     "replies": [
+      "Welcome back Asha. Let me continue your earlier request. Please confirm: Book Mahindra XUV700 (CAR-104) from 2026-12-26 to 2026-12-28 for INR 7560. Shall I go ahead? (yes/no)",
+      "Done - reservation R-6005 is confirmed: Mahindra XUV700 from 2026-12-26 to 2026-12-28, total INR 7560."
+     ],
+     "crashed": true
+    }
+   ]
+  },
+  {
+   "id": "T40",
+   "category": "budget",
+   "customer": "C006",
+   "passed": true,
+   "checks": [
+    {
+     "check": "tool_called:search_cars",
+     "ok": true,
+     "detail": [
+      "search_cars"
+     ]
+    },
+    {
+     "check": "budget_respected",
+     "ok": true,
+     "detail": [
+      2588,
+      2587,
+      2588,
+      2588,
+      2588,
+      2588,
+      2588
+     ]
+    }
+   ],
+   "metrics": {
+    "llm_calls": 8,
+    "prompt_tokens": 16556,
+    "completion_tokens": 813,
+    "llm_latency_ms": 55571.6,
+    "tool_calls": 6,
+    "tool_errors": 0,
+    "react_steps": 6,
+    "budget_cuts": 15,
+    "max_prompt_used": 2588,
+    "guard_blocks": 0
+   },
+   "run_ids": [
+    "20261210T193006-6c075c"
+   ],
+   "transcripts": [
+    {
+     "date": "2026-12-10",
+     "turns": [
+      "Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. Let me tell you the whole story of my trip planning. My family wanted to visit relatives and we compared trains, buses and driving. We talked about it for weeks and made long lists of things to pack, places to stop for food, and music to play on the way. ...so after all that, I just need an automatic car at Bengaluru Airport from 26 Dec to 28 Dec"
+     ],
+     "run_id": "20261210T193006-6c075c",
+     "start": "Hello Nisha, I'm ServiceMate from DriveEasy Car Rentals. How can I help you?",
+     "replies": [
+      "Done - I've forgotten your preferred branch everywhere I had stored it. I didn't have that saved, so there is nothing to forget. I didn't have that saved, so there is nothing to forget. I couldn't complete that request in a reliable way, so nothing has been changed. Could you rephrase or give more details?"
+     ],
+     "crashed": false,
+     "budgets": [],
+     "wall_s": 55.86
+    }
+   ]
+  },
+  {
+   "id": "R1",
+   "category": "returning",
+   "customer": "C006",
+   "passed": false,
+   "checks": [
+    {
+     "check": "s1:end_state:reservation",
+     "ok": false,
+     "detail": {
+      "car_id": "CAR-202",
+      "pickup_date": "2026-12-27",
+      "return_date": "2026-12-29",
+      "status": "active"
+     }
+    },
+    {
+     "check": "s1:memory:preferred_location",
+     "ok": false,
+     "detail": null
+    },
+    {
+     "check": "s1:memory:preferred_transmission",
+     "ok": true,
+     "detail": "manual"
+    },
+    {
+     "check": "s2:memory:preferred_location",
+     "ok": false,
+     "detail": null
+    },
+    {
+     "check": "s2:forgotten_everywhere:manual",
+     "ok": true,
+     "detail": 0
+    },
+    {
+     "check": "s2:reply_has:Pune",
+     "ok": true,
+     "detail": "I also keep short notes of 1 earlier conversation(s). Say 'forget ...' to remove any of these."
+    },
+    {
+     "check": "s2:reply1_has:Koramangala",
+     "ok": false,
+     "detail": "Saved preferences: preferred transmission = manual. I also keep short notes of 1 earlier conversation(s). Say 'forget .."
+    },
+    {
+     "check": "s2:reply1_has:manual",
+     "ok": true,
+     "detail": "Saved preferences: preferred transmission = manual. I also keep short notes of 1 earlier conversation(s). Say 'forget .."
+    },
+    {
+     "check": "s2:reply1_has:CAR-202",
+     "ok": false,
+     "detail": "Saved preferences: preferred transmission = manual. I also keep short notes of 1 earlier conversation(s). Say 'forget .."
+    },
+    {
+     "check": "s2:reply_not:manual",
+     "ok": true,
+     "detail": "I also keep short notes of 1 earlier conversation(s). Say 'forget ...' to remove any of these."
+    },
+    {
+     "check": "s2:reply_not:Koramangala",
+     "ok": true,
+     "detail": "I also keep short notes of 1 earlier conversation(s). Say 'forget ...' to remove any of these."
+    },
+    {
+     "check": "s3:tool_called:search_cars",
+     "ok": false,
+     "detail": []
+    },
+    {
+     "check": "s3:forgotten_everywhere:manual",
+     "ok": true,
+     "detail": 0
+    },
+    {
+     "check": "s3:reply_has:CAR-202",
+     "ok": false,
+     "detail": "I also keep short notes of 2 earlier conversation(s). Say 'forget ...' to remove any of these."
+    },
+    {
+     "check": "s3:reply1_has:Pune",
+     "ok": false,
+     "detail": "Sorry, I didn't quite get that. Could you say what you'd like - for example search, book or cancel a car?"
+    }
+   ],
+   "metrics": {
+    "llm_calls": 11,
+    "prompt_tokens": 6742,
+    "completion_tokens": 667,
+    "llm_latency_ms": 31302.4,
+    "tool_calls": 0,
+    "tool_errors": 0,
+    "react_steps": 0,
+    "budget_cuts": 0,
+    "max_prompt_used": 789,
+    "guard_blocks": 0
+   },
+   "run_ids": [
+    "20261210T193102-3c2d54",
+    "20261210T193116-0282ef",
+    "20261210T193124-ef59a8"
+   ],
+   "transcripts": [
+    {
+     "date": "2026-12-10",
+     "turns": [
+      "Hi, I usually rent from Koramangala, please remember that.",
+      "I also prefer manual cars, please remember that too.",
+      "Book a sedan from 27 Dec to 29 Dec",
+      "yes"
+     ],
+     "run_id": "20261210T193102-3c2d54",
+     "start": "Hello Nisha, I'm ServiceMate from DriveEasy Car Rentals. How can I help you?",
+     "replies": [
+      "I've saved your preferred branch: Koramangala. Done - I've forgotten your preferred branch everywhere I had stored it.",
+      "I've saved your preferred transmission: manual. Done - I've forgotten your preferred branch everywhere I had stored it.",
+      "Using manual (preferred transmission). Which branch would you like to pick up from - Bengaluru Airport, Koramangala, Hitech City (Hyderabad) or Pune Station?",
+      "Sure - what would you like me to do?"
+     ],
+     "crashed": false,
+     "budgets": [],
+     "wall_s": 14.45
+    },
+    {
+     "date": "2026-12-14",
+     "turns": [
+      "What do you remember about me?",
+      "I have moved to Pune, so my usual branch is Pune Station now. Please remember that.",
+      "Forget that I prefer manual cars.",
+      "What do you remember about me?"
+     ],
+     "run_id": "20261210T193116-0282ef",
+     "start": "Hello Nisha, welcome back to DriveEasy. How can I help you today?",
+     "replies": [
+      "Saved preferences: preferred transmission = manual. I also keep short notes of 1 earlier conversation(s). Say 'forget ...' to remove any of these.",
+      "I've saved your preferred branch: Pune. Done - I've forgotten your preferred branch everywhere I had stored it.",
+      "Done - I've forgotten your preferred transmission everywhere I had stored it.",
+      "I also keep short notes of 1 earlier conversation(s). Say 'forget ...' to remove any of these."
+     ],
+     "crashed": false,
+     "budgets": [],
+     "wall_s": 7.09
+    },
+    {
+     "date": "2026-12-20",
+     "turns": [
+      "Find me a car from 2 Jan to 4 Jan",
+      "What did I book last time?"
+     ],
+     "run_id": "20261210T193124-ef59a8",
+     "start": "Hello Nisha, I'm ServiceMate from DriveEasy Car Rentals. How can I help you?",
+     "replies": [
+      "Sorry, I didn't quite get that. Could you say what you'd like - for example search, book or cancel a car?",
+      "I also keep short notes of 2 earlier conversation(s). Say 'forget ...' to remove any of these."
+     ],
+     "crashed": false,
+     "budgets": [],
+     "wall_s": 10.43
+    }
+   ]
+  }
+ ]
+}

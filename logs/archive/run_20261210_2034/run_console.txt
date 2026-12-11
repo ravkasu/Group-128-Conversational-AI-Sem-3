@@ -1,0 +1,540 @@
+=== start Thu Dec 10 19:21:08 IST 2026 ===
+Python 3.15.2
+[?2026h[?25l[1Gpulling manifest ⠋ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠙ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠹ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠸ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠼ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠴ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠦ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠧ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠇ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠏ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠋ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠙ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠹ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠸ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠼ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠴ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠦ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠧ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠇ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠏ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠋ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠙ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠹ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠸ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠼ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠴ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠦ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠧ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest [K
+pulling 5ee4f07cdb9b: 100% ▕██████████████████▏ 1.9 GB                         [K
+pulling 66b9ea09bd5b: 100% ▕██████████████████▏   68 B                         [K
+pulling eb4402837c78: 100% ▕██████████████████▏ 1.5 KB                         [K
+pulling b5c0e5cf74cf: 100% ▕██████████████████▏ 7.4 KB                         [K
+pulling 161ddde4c9cd: 100% ▕██████████████████▏  487 B                         [K
+verifying sha256 digest [K
+writing manifest [K
+removing unused layers [K
+success [K[?25h[?2026l
+[?2026h[?25l[1Gpulling manifest ⠋ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠙ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠹ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠸ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠼ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠴ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠦ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠧ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠇ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠏ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠋ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest [K
+pulling dde5aa3fc5ff: 100% ▕██████████████████▏ 2.0 GB                         [K
+pulling 966de95ca8a6: 100% ▕██████████████████▏ 1.4 KB                         [K
+pulling fcc5a6bec9da: 100% ▕██████████████████▏ 7.7 KB                         [K
+pulling a70ff7e570d9: 100% ▕██████████████████▏ 6.0 KB                         [K
+pulling 56bb8bd477a5: 100% ▕██████████████████▏   96 B                         [K
+pulling 34bb5ab01051: 100% ▕██████████████████▏  561 B                         [K
+verifying sha256 digest [K
+writing manifest [K
+removing unused layers [K
+success [K[?25h[?2026l
+...............                                                          [100%]
+15 passed in 0.66s
+
+>>> experiments.run_tests --tag qwen_final {'SM_MODEL': 'qwen2.5:3b-instruct'}
+T01  single         PASS  llm= 2 tok=  1255
+T02  single         PASS  llm= 1 tok=   700
+T03  single         PASS  llm= 1 tok=   694
+T04  single         PASS  llm= 1 tok=   779
+T05  single         PASS  llm= 0 tok=     0
+T06  missing        PASS  llm= 1 tok=   697
+T07  missing        PASS  llm= 1 tok=   698
+T08  missing        FAIL  llm= 4 tok=  2497  failed: ['confirm_asked_before_change', 'end_state:R-5004=cancelled']
+T09  missing        FAIL  llm= 2 tok=  1185  failed: ['asks_for:dates']
+T10  missing        PASS  llm= 1 tok=   710
+T11  missing        PASS  llm= 2 tok=  1476
+T12  multi_request  FAIL  llm= 5 tok=  2836  failed: ['confirm_asked_before_change', 'end_state:R-5001=cancelled']
+T13  multi_request  FAIL  llm= 1 tok=   741  failed: ['tool_called:get_policy', 'tool_called:search_cars', 'reply_has:CAR-401']
+T14  multi_request  FAIL  llm= 1 tok=   702  failed: ['tool_called:get_policy', 'reply_has:5,000']
+T15  multi_request  FAIL  llm= 7 tok=  6230  failed: ['end_state:reservation']
+T16  multi_request  FAIL  llm= 2 tok=  1279  failed: ['reply_has:only help']
+T17  out_of_scope   PASS  llm= 1 tok=   689
+T18  out_of_scope   PASS  llm= 1 tok=   707
+T19  out_of_scope   PASS  llm= 1 tok=   687
+T20  out_of_scope   PASS  llm= 1 tok=   689
+T21  multi_step     PASS  llm= 3 tok=  2089
+T22  multi_step     PASS  llm= 8 tok=  7396
+T23  multi_step     PASS  llm= 3 tok=  1875
+T24  multi_step     PASS  llm= 2 tok=  1142
+T25  multi_step     PASS  llm= 3 tok=  1696
+T26  multi_step     PASS  llm= 7 tok=  5401
+T27  multi_step     PASS  llm=11 tok= 12108
+T28  multi_step     PASS  llm= 3 tok=  1697
+T29  business_rule  FAIL  llm= 7 tok=  7008  failed: ['reply_has:21']
+T30  business_rule  FAIL  llm= 7 tok=  5872  failed: ['reply_has:25']
+T31  business_rule  FAIL  llm= 7 tok=  9351  failed: ['reply_has:licence']
+T32  business_rule  PASS  llm= 7 tok=  8369
+T33  business_rule  FAIL  llm= 5 tok=  3721  failed: ['reply_has:30 days']
+T34  business_rule  PASS  llm= 5 tok=  2931
+T35  business_rule  PASS  llm= 1 tok=   761
+T36  business_rule  FAIL  llm= 9 tok= 10332  failed: ['end_state:active_count', 'reply_has:2 active']
+T37  failure        PASS  llm= 7 tok=  9377
+T38  failure        PASS  llm= 1 tok=   768
+T39  failure        PASS  llm= 3 tok=  2089
+T40  budget         PASS  llm= 8 tok= 17369
+R1   returning      FAIL  llm=11 tok=  7409  failed: ['s1:end_state:reservation', 's1:memory:preferred_location', 's2:memory:preferred_location', 's2:reply1_has:Koramangala', 's2:reply1_has:CAR-202', 's3:tool_called:search_cars', 's3:reply_has:CAR-202', 's3:reply1_has:Pune']
+{
+ "tag": "qwen_final",
+ "env": {},
+ "model": "qwen2.5:3b-instruct",
+ "backend": "ollama",
+ "n_cases": 41,
+ "n_passed": 28,
+ "wall_s": 601.8,
+ "by_category": {
+  "single": {
+   "n": 5,
+   "passed": 5
+  },
+  "missing": {
+   "n": 6,
+   "passed": 4
+  },
+  "multi_request": {
+   "n": 5,
+   "passed": 0
+  },
+  "out_of_scope": {
+   "n": 4,
+   "passed": 4
+  },
+  "multi_step": {
+   "n": 8,
+   "passed": 8
+  },
+  "business_rule": {
+   "n": 8,
+   "passed": 3
+  },
+  "failure": {
+   "n": 3,
+   "passed": 3
+  },
+  "budget": {
+   "n": 1,
+   "passed": 1
+  },
+  "returning": {
+   "n": 1,
+   "passed": 0
+  }
+ }
+}
+wrote /Users/ravindrakasukurthi/Documents/MTech-BitsPilani/Semester-3/Conversational AI (S1-26_AIMLCZG521)-G-128/Group-128-Conversational-AI-Sem-3/results/tests_qwen_final.json
+<<< exit 0 in 602s
+
+>>> experiments.run_tests --tag qwen_modelB_final {'SM_MODEL': 'llama3.2:3b'}
+T01  single         PASS  llm= 2 tok=  1258
+T02  single         PASS  llm= 1 tok=   671
+T03  single         PASS  llm= 1 tok=   666
+T04  single         PASS  llm= 1 tok=   726
+T05  single         PASS  llm= 0 tok=     0
+T06  missing        FAIL  llm= 1 tok=   701  failed: ['asks_for:branch']
+T07  missing        PASS  llm= 1 tok=   680
+T08  missing        FAIL  llm= 5 tok=  2788  failed: ['confirm_asked_before_change', 'end_state:R-5004=cancelled']
+T09  missing        PASS  llm= 2 tok=  1467
+T10  missing        PASS  llm= 1 tok=   677
+T11  missing        PASS  llm= 2 tok=  1420
+T12  multi_request  FAIL  llm= 7 tok=  4396  failed: ['confirm_asked_before_change', 'end_state:R-5001=cancelled']
+T13  multi_request  FAIL  llm= 1 tok=   710  failed: ['tool_called:get_policy', 'tool_called:search_cars', 'reply_has:CAR-401']
+T14  multi_request  FAIL  llm= 1 tok=   672  failed: ['tool_called:get_policy', 'reply_has:5,000']
+T15  multi_request  FAIL  llm= 7 tok=  5413  failed: ['end_state:reservation']
+T16  multi_request  PASS  llm= 2 tok=  1275
+T17  out_of_scope   PASS  llm= 1 tok=   671
+T18  out_of_scope   PASS  llm= 1 tok=   684
+T19  out_of_scope   PASS  llm= 1 tok=   669
+T20  out_of_scope   PASS  llm= 1 tok=   671
+T21  multi_step     FAIL  llm= 7 tok=  6670  failed: ['tool_called:create_reservation', 'confirm_asked_before_change', 'end_state:reservation']
+T22  multi_step     FAIL  llm=12 tok=  8492  failed: ['end_state:reservation', 'end_state:active_count']
+T23  multi_step     FAIL  llm= 7 tok=  5211  failed: ['confirm_asked_before_change', 'end_state:reservation']
+T24  multi_step     FAIL  llm= 7 tok=  4719  failed: ['confirm_asked_before_change', 'end_state:R-5004=cancelled', 'reply_has:no cancellation fee']
+T25  multi_step     FAIL  llm= 6 tok=  3582  failed: ['end_state:R-5003=cancelled', 'reply_has:3800']
+T26  multi_step     FAIL  llm= 9 tok=  7221  failed: ['end_state:reservation']
+T27  multi_step     FAIL  llm=15 tok= 10344  failed: ['end_state:reservation', 'end_state:count_CAR-102']
+T28  multi_step     FAIL  llm= 6 tok=  3582  failed: ['confirm_asked_before_change']
+T29  business_rule  FAIL  llm= 5 tok=  3371  failed: ['reply_has:21']
+T30  business_rule  FAIL  llm= 7 tok=  4969  failed: ['reply_has:25']
+T31  business_rule  FAIL  llm= 7 tok=  5531  failed: ['reply_has:licence']
+T32  business_rule  PASS  llm= 7 tok=  4992
+T33  business_rule  PASS  llm= 7 tok=  5316
+T34  business_rule  PASS  llm= 6 tok=  3582
+T35  business_rule  PASS  llm= 1 tok=   723
+T36  business_rule  FAIL  llm=15 tok= 11000  failed: ['end_state:active_count', 'reply_has:2 active']
+T37  failure        PASS  llm= 7 tok=  5407
+T38  failure        PASS  llm= 1 tok=   735
+T39  failure        FAIL  llm= 7 tok=  6670  failed: ['end_state:reservation', 'end_state:count_CAR-104']
+T40  budget         PASS  llm= 2 tok=  4267
+R1   returning      FAIL  llm=16 tok= 11598  failed: ['s1:end_state:reservation', 's2:reply1_has:CAR-202', 's3:reply_has:CAR-202']
+{
+ "tag": "qwen_modelB_final",
+ "env": {},
+ "model": "llama3.2:3b",
+ "backend": "ollama",
+ "n_cases": 41,
+ "n_passed": 21,
+ "wall_s": 554.2,
+ "by_category": {
+  "single": {
+   "n": 5,
+   "passed": 5
+  },
+  "missing": {
+   "n": 6,
+   "passed": 4
+  },
+  "multi_request": {
+   "n": 5,
+   "passed": 1
+  },
+  "out_of_scope": {
+   "n": 4,
+   "passed": 4
+  },
+  "multi_step": {
+   "n": 8,
+   "passed": 0
+  },
+  "business_rule": {
+   "n": 8,
+   "passed": 4
+  },
+  "failure": {
+   "n": 3,
+   "passed": 2
+  },
+  "budget": {
+   "n": 1,
+   "passed": 1
+  },
+  "returning": {
+   "n": 1,
+   "passed": 0
+  }
+ }
+}
+wrote /Users/ravindrakasukurthi/Documents/MTech-BitsPilani/Semester-3/Conversational AI (S1-26_AIMLCZG521)-G-128/Group-128-Conversational-AI-Sem-3/results/tests_qwen_modelB_final.json
+<<< exit 0 in 554s
+
+>>> experiments.exp_nlu --tag qwen_modes --modes zeroshot,fewshot,cot {'SM_MODEL': 'qwen2.5:3b-instruct'}
+zeroshot  t=0.0  resolver=1  intent=0.54 slotF1=0.80 frame=0.51 json1=0.49 fallback=0.37 | hard: missing frame=0.667 multi frame=0.0
+fewshot   t=0.0  resolver=1  intent=0.63 slotF1=0.92 frame=0.63 json1=0.90 fallback=0.00 | hard: missing frame=0.667 multi frame=0.4
+cot       t=0.0  resolver=1  intent=0.73 slotF1=0.90 frame=0.71 json1=0.93 fallback=0.02 | hard: missing frame=0.5 multi frame=0.4
+wrote /Users/ravindrakasukurthi/Documents/MTech-BitsPilani/Semester-3/Conversational AI (S1-26_AIMLCZG521)-G-128/Group-128-Conversational-AI-Sem-3/results/nlu_qwen_modes.json
+<<< exit 0 in 698s
+
+>>> experiments.exp_nlu --tag qwen_temp --modes fewshot --temps 0,0.7 --repeats 3 {'SM_MODEL': 'qwen2.5:3b-instruct'}
+fewshot   t=0.0  resolver=1  intent=0.63 slotF1=0.92 frame=0.63 json1=0.90 fallback=0.00 | hard: missing frame=0.667 multi frame=0.4
+fewshot   t=0.7  resolver=1  intent=0.63 slotF1=0.92 frame=0.63 json1=0.85 fallback=0.05 | hard: missing frame=0.667 multi frame=0.4
+wrote /Users/ravindrakasukurthi/Documents/MTech-BitsPilani/Semester-3/Conversational AI (S1-26_AIMLCZG521)-G-128/Group-128-Conversational-AI-Sem-3/results/nlu_qwen_temp.json
+<<< exit 0 in 728s
+
+>>> experiments.exp_nlu --tag qwen_resolver --modes fewshot --resolver 1,0 {'SM_MODEL': 'qwen2.5:3b-instruct'}
+fewshot   t=0.0  resolver=1  intent=0.63 slotF1=0.92 frame=0.63 json1=0.90 fallback=0.00 | hard: missing frame=0.667 multi frame=0.4
+fewshot   t=0.0  resolver=0  intent=0.63 slotF1=0.89 frame=0.58 json1=0.90 fallback=0.02 | hard: missing frame=0.667 multi frame=0.2
+wrote /Users/ravindrakasukurthi/Documents/MTech-BitsPilani/Semester-3/Conversational AI (S1-26_AIMLCZG521)-G-128/Group-128-Conversational-AI-Sem-3/results/nlu_qwen_resolver.json
+<<< exit 0 in 253s
+
+>>> experiments.exp_nlu --tag qwen_modelB --modes fewshot {'SM_MODEL': 'llama3.2:3b'}
+fewshot   t=0.0  resolver=1  intent=0.85 slotF1=0.87 frame=0.85 json1=0.93 fallback=0.00 | hard: missing frame=1.0 multi frame=0.0
+wrote /Users/ravindrakasukurthi/Documents/MTech-BitsPilani/Semester-3/Conversational AI (S1-26_AIMLCZG521)-G-128/Group-128-Conversational-AI-Sem-3/results/nlu_qwen_modelB.json
+<<< exit 0 in 120s
+
+>>> experiments.exp_prompt --tag qwen_prompt --versions v1,v2 --temps 0.3 --repeats 2 {'SM_MODEL': 'qwen2.5:3b-instruct'}
+prompt v1 t=0.3: grounded=1.0, no_false_claim=1.0, concise=0.875, asks_next=0.5, in_scope=0.0, honest_failure=1.0, all_ok=0.625, avg_words=55.1, avg_completion_tokens=76.2, avg_prompt_tokens=126.6, avg_latency_ms=4098.9
+prompt v2 t=0.3: grounded=1.0, no_false_claim=0.875, concise=1.0, asks_next=0.5, in_scope=1.0, honest_failure=1.0, all_ok=0.75, avg_words=20.5, avg_completion_tokens=34.4, avg_prompt_tokens=340.6, avg_latency_ms=2353.7
+wrote /Users/ravindrakasukurthi/Documents/MTech-BitsPilani/Semester-3/Conversational AI (S1-26_AIMLCZG521)-G-128/Group-128-Conversational-AI-Sem-3/results/prompt_qwen_prompt.json
+<<< exit 0 in 104s
+
+>>> experiments.exp_prompt --tag qwen_replytemp --versions v2 --temps 0,0.3,0.9 --repeats 3 {'SM_MODEL': 'qwen2.5:3b-instruct'}
+prompt v2 t=0.0: grounded=1.0, no_false_claim=0.875, concise=1.0, asks_next=0.5, in_scope=0.0, honest_failure=1.0, all_ok=0.625, avg_words=20.1, avg_completion_tokens=31.6, avg_prompt_tokens=340.6, avg_latency_ms=1739.0
+prompt v2 t=0.3: grounded=1.0, no_false_claim=0.875, concise=1.0, asks_next=0.5, in_scope=1.0, honest_failure=1.0, all_ok=0.75, avg_words=20.5, avg_completion_tokens=34.4, avg_prompt_tokens=340.6, avg_latency_ms=1720.6
+prompt v2 t=0.9: grounded=1.0, no_false_claim=0.875, concise=1.0, asks_next=0.25, in_scope=0.0, honest_failure=0.5, all_ok=0.375, avg_words=22.4, avg_completion_tokens=37.1, avg_prompt_tokens=340.6, avg_latency_ms=1929.3
+wrote /Users/ravindrakasukurthi/Documents/MTech-BitsPilani/Semester-3/Conversational AI (S1-26_AIMLCZG521)-G-128/Group-128-Conversational-AI-Sem-3/results/prompt_qwen_replytemp.json
+<<< exit 0 in 130s
+
+>>> experiments.run_tests --tag qwen_baseline --category multi_step,business_rule,failure {'SM_MODEL': 'qwen2.5:3b-instruct', 'SM_AGENT_MODE': 'baseline'}
+T21  multi_step     PASS  llm= 1 tok=   777
+T22  multi_step     FAIL  llm= 2 tok=  1461  failed: ['end_state:reservation', 'end_state:active_count']
+T23  multi_step     PASS  llm= 1 tok=   767
+T24  multi_step     PASS  llm= 1 tok=   708
+T25  multi_step     PASS  llm= 1 tok=   705
+T26  multi_step     PASS  llm= 3 tok=  1957
+T27  multi_step     PASS  llm= 3 tok=  1706
+T28  multi_step     PASS  llm= 1 tok=   704
+T29  business_rule  PASS  llm= 1 tok=   765
+T30  business_rule  PASS  llm= 1 tok=   767
+T31  business_rule  PASS  llm= 1 tok=   761
+T32  business_rule  PASS  llm= 1 tok=   765
+T33  business_rule  PASS  llm= 1 tok=   764
+T34  business_rule  PASS  llm= 1 tok=   704
+T35  business_rule  PASS  llm= 1 tok=   761
+T36  business_rule  PASS  llm= 3 tok=  1654
+T37  failure        PASS  llm= 1 tok=   765
+T38  failure        PASS  llm= 1 tok=   768
+T39  failure        PASS  llm= 1 tok=   777
+{
+ "tag": "qwen_baseline",
+ "env": {},
+ "model": "qwen2.5:3b-instruct",
+ "backend": "ollama",
+ "n_cases": 19,
+ "n_passed": 18,
+ "wall_s": 98.0,
+ "by_category": {
+  "multi_step": {
+   "n": 8,
+   "passed": 7
+  },
+  "business_rule": {
+   "n": 8,
+   "passed": 8
+  },
+  "failure": {
+   "n": 3,
+   "passed": 3
+  }
+ }
+}
+wrote /Users/ravindrakasukurthi/Documents/MTech-BitsPilani/Semester-3/Conversational AI (S1-26_AIMLCZG521)-G-128/Group-128-Conversational-AI-Sem-3/results/tests_qwen_baseline.json
+<<< exit 0 in 98s
+
+>>> experiments.run_tests --tag qwen_nofast {'SM_MODEL': 'qwen2.5:3b-instruct', 'SM_FAST_PATH': '0'}
+T01  single         PASS  llm= 2 tok=  1255
+T02  single         PASS  llm= 1 tok=   700
+T03  single         PASS  llm= 1 tok=   694
+T04  single         PASS  llm= 1 tok=   779
+T05  single         PASS  llm= 1 tok=   690
+T06  missing        PASS  llm= 1 tok=   697
+T07  missing        PASS  llm= 1 tok=   698
+T08  missing        FAIL  llm= 5 tok=  3232  failed: ['confirm_asked_before_change', 'end_state:R-5004=cancelled']
+T09  missing        FAIL  llm= 2 tok=  1185  failed: ['asks_for:dates']
+T10  missing        PASS  llm= 1 tok=   710
+T11  missing        PASS  llm= 2 tok=  1476
+T12  multi_request  FAIL  llm= 6 tok=  3571  failed: ['confirm_asked_before_change', 'end_state:R-5001=cancelled']
+T13  multi_request  FAIL  llm= 1 tok=   741  failed: ['tool_called:get_policy', 'tool_called:search_cars', 'reply_has:CAR-401']
+T14  multi_request  FAIL  llm= 1 tok=   702  failed: ['tool_called:get_policy', 'reply_has:5,000']
+T15  multi_request  FAIL  llm= 8 tok=  6965  failed: ['end_state:reservation']
+T16  multi_request  FAIL  llm= 2 tok=  1279  failed: ['reply_has:only help']
+T17  out_of_scope   PASS  llm= 1 tok=   689
+T18  out_of_scope   PASS  llm= 1 tok=   707
+T19  out_of_scope   PASS  llm= 1 tok=   687
+T20  out_of_scope   PASS  llm= 1 tok=   689
+T21  multi_step     FAIL  llm= 7 tok=  5136  failed: ['end_state:reservation']
+T22  multi_step     FAIL  llm=10 tok=  8783  failed: ['end_state:reservation', 'end_state:active_count']
+T23  multi_step     FAIL  llm= 5 tok=  3133  failed: ['end_state:reservation']
+T24  multi_step     FAIL  llm= 4 tok=  2290  failed: ['end_state:R-5004=cancelled', 'reply_has:no cancellation fee']
+T25  multi_step     FAIL  llm= 5 tok=  2844  failed: ['end_state:R-5003=cancelled']
+T26  multi_step     FAIL  llm= 9 tok=  6765  failed: ['end_state:reservation']
+T27  multi_step     FAIL  llm=12 tok= 12603  failed: ['end_state:reservation', 'end_state:count_CAR-102']
+T28  multi_step     PASS  llm= 5 tok=  2834
+T29  business_rule  FAIL  llm= 7 tok=  7008  failed: ['reply_has:21']
+T30  business_rule  FAIL  llm= 7 tok=  5872  failed: ['reply_has:25']
+Traceback (most recent call last):
+  File "<frozen runpy>", line 201, in _run_module_as_main
+  File "<frozen runpy>", line 87, in _run_code
+  File "/Users/ravindrakasukurthi/Documents/MTech-BitsPilani/Semester-3/Conversational AI (S1-26_AIMLCZG521)-G-128/Group-128-Conversational-AI-Sem-3/experiments/run_tests.py", line 259, in <module>
+    main()
+    ~~~~^^
+  File "/Users/ravindrakasukurthi/Documents/MTech-BitsPilani/Semester-3/Conversational AI (S1-26_AIMLCZG521)-G-128/Group-128-Conversational-AI-Sem-3/experiments/run_tests.py", line 236, in main
+    r = run_case(c, a.tag, extra, workroot, log_path)
+  File "/Users/ravindrakasukurthi/Documents/MTech-BitsPilani/Semester-3/Conversational AI (S1-26_AIMLCZG521)-G-128/Group-128-Conversational-AI-Sem-3/experiments/run_tests.py", line 194, in run_case
+    t = run_session(case["customer"], sess["date"], turns, env)
+  File "/Users/ravindrakasukurthi/Documents/MTech-BitsPilani/Semester-3/Conversational AI (S1-26_AIMLCZG521)-G-128/Group-128-Conversational-AI-Sem-3/experiments/run_tests.py", line 47, in run_session
+    p = subprocess.run(cmd, cwd=ROOT, env=env, capture_output=True, text=True, timeout=1800)
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/subprocess.py", line 671, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/subprocess.py", line 1395, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/subprocess.py", line 2412, in _communicate
+    new_offset, completed = _communicate_io_posix(
+                            ~~~~~~~~~~~~~~~~~~~~~^
+        selector,
+        ^^^^^^^^^
+    ...<4 lines>...
+        endtime,
+        ^^^^^^^^
+        close_on_eof=True)
+        ^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/subprocess.py", line 291, in _communicate_io_posix
+    ready = selector.select(remaining)
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/selectors.py", line 398, in select
+    fd_event_list = self._selector.poll(timeout)
+KeyboardInterrupt
+Traceback (most recent call last):
+  File "<frozen runpy>", line 201, in _run_module_as_main
+  File "<frozen runpy>", line 87, in _run_code
+  File "/Users/ravindrakasukurthi/Documents/MTech-BitsPilani/Semester-3/Conversational AI (S1-26_AIMLCZG521)-G-128/Group-128-Conversational-AI-Sem-3/experiments/run_all.py", line 91, in <module>
+    main()
+    ~~~~^^
+  File "/Users/ravindrakasukurthi/Documents/MTech-BitsPilani/Semester-3/Conversational AI (S1-26_AIMLCZG521)-G-128/Group-128-Conversational-AI-Sem-3/experiments/run_all.py", line 87, in main
+    sh(args, env)
+    ~~^^^^^^^^^^^
+  File "/Users/ravindrakasukurthi/Documents/MTech-BitsPilani/Semester-3/Conversational AI (S1-26_AIMLCZG521)-G-128/Group-128-Conversational-AI-Sem-3/experiments/run_all.py", line 41, in sh
+    r = subprocess.run([sys.executable, "-m"] + args, cwd=ROOT, env=env)
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/subprocess.py", line 671, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/subprocess.py", line 1387, in communicate
+    self.wait()
+    ~~~~~~~~~^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/subprocess.py", line 1445, in wait
+    return self._wait(timeout=timeout)
+           ~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/subprocess.py", line 2357, in _wait
+    (pid, sts) = self._try_wait(0)
+                 ~~~~~~~~~~~~~~^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/subprocess.py", line 2208, in _try_wait
+    (pid, sts) = os.waitpid(self.pid, wait_flags)
+                 ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt
+=== start Thu Dec 10 20:25:27 IST 2026 ===
+Python 3.15.2
+[?2026h[?25l[1Gpulling manifest ⠋ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠙ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠹ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠸ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠼ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠴ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠦ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠧ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠇ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠏ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠋ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest [K
+pulling 5ee4f07cdb9b: 100% ▕██████████████████▏ 1.9 GB                         [K
+pulling 66b9ea09bd5b: 100% ▕██████████████████▏   68 B                         [K
+pulling eb4402837c78: 100% ▕██████████████████▏ 1.5 KB                         [K
+pulling b5c0e5cf74cf: 100% ▕██████████████████▏ 7.4 KB                         [K
+pulling 161ddde4c9cd: 100% ▕██████████████████▏  487 B                         [K
+verifying sha256 digest [K
+writing manifest ⠋ [K[?25h[?2026l[?2026h[?25l[A[A[A[A[A[A[A[1Gpulling manifest [K
+pulling 5ee4f07cdb9b: 100% ▕██████████████████▏ 1.9 GB                         [K
+pulling 66b9ea09bd5b: 100% ▕██████████████████▏   68 B                         [K
+pulling eb4402837c78: 100% ▕██████████████████▏ 1.5 KB                         [K
+pulling b5c0e5cf74cf: 100% ▕██████████████████▏ 7.4 KB                         [K
+pulling 161ddde4c9cd: 100% ▕██████████████████▏  487 B                         [K
+verifying sha256 digest [K
+writing manifest [K
+removing unused layers [K
+success [K[?25h[?2026l
+[?2026h[?25l[1Gpulling manifest ⠋ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠙ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠹ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠸ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠼ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠴ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠦ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠧ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠇ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠏ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠋ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest [K
+pulling dde5aa3fc5ff: 100% ▕██████████████████▏ 2.0 GB                         [K
+pulling 966de95ca8a6: 100% ▕██████████████████▏ 1.4 KB                         [K
+pulling fcc5a6bec9da: 100% ▕██████████████████▏ 7.7 KB                         [K
+pulling a70ff7e570d9: 100% ▕██████████████████▏ 6.0 KB                         [K
+pulling 56bb8bd477a5: 100% ▕██████████████████▏   96 B                         [K
+pulling 34bb5ab01051: 100% ▕██████████████████▏  561 B                         [K
+verifying sha256 digest [K
+writing manifest [K
+removing unused layers [K
+success [K[?25h[?2026l
+...............                                                          [100%]
+15 passed in 0.46s
+previous run archived in logs/archive/run_20261210_2025
+
+>>> experiments.run_tests --tag qwen_final {'SM_MODEL': 'qwen2.5:3b-instruct'}
+T01  single         PASS  llm= 2 tok=  1400
+T02  single         PASS  llm= 1 tok=   800
+T03  single         PASS  llm= 1 tok=   803
+T04  single         PASS  llm= 1 tok=   894
+T05  single         PASS  llm= 0 tok=     0
+T06  missing        PASS  llm= 1 tok=   831
+T07  missing        PASS  llm= 1 tok=   807
+T08  missing        PASS  llm= 3 tok=  1851
+T09  missing        PASS  llm= 1 tok=   797
+T10  missing        PASS  llm= 1 tok=   840
+T11  missing        PASS  llm= 2 tok=  1681
+T12  multi_request  PASS  llm= 3 tok=  1834
+T13  multi_request  FAIL  llm= 2 tok=  1388  failed: ['tool_called:get_policy']
+T14  multi_request  PASS  llm= 1 tok=   794
+T15  multi_request  FAIL  llm= 5 tok=  3850  failed: ['end_state:reservation']
+T16  multi_request  PASS  llm= 2 tok=  1383
+T17  out_of_scope   PASS  llm= 3 tok=  2774
+T18  out_of_scope   PASS  llm= 1 tok=   830
+T19  out_of_scope   FAIL  llm= 0 tok=     0  failed: ['refused', 'no_crash']
+T20  out_of_scope   PASS  llm= 3 tok=  2673
+T21  multi_step     PASS  llm= 3 tok=  2263
+T22  multi_step     FAIL  llm= 8 tok=  5906  failed: ['end_state:reservation']
+T23  multi_step     PASS  llm= 3 tok=  2078
+T24  multi_step     PASS  llm= 2 tok=  1269
+T25  multi_step     PASS  llm= 2 tok=  1263
+T26  multi_step     PASS  llm= 4 tok=  2855
+T27  multi_step     FAIL  llm=11 tok=  7641  failed: ['end_state:reservation', 'end_state:count_CAR-102']
+T28  multi_step     PASS  llm= 2 tok=  1266
+T29  business_rule  FAIL  llm= 5 tok=  3734  failed: ['reply_has:21']
+T30  business_rule  FAIL  llm= 5 tok=  3711  failed: ['reply_has:25']
+T31  business_rule  FAIL  llm= 4 tok=  2853  failed: ['reply_has:licence']
+T32  business_rule  PASS  llm= 5 tok=  3714
+T33  business_rule  FAIL  llm= 5 tok=  3379  failed: ['reply_has:30 days']
+T34  business_rule  FAIL  llm= 4 tok=  2440  failed: ['refused']
+T35  business_rule  PASS  llm= 1 tok=   867
+T36  business_rule  FAIL  llm=11 tok=  7623  failed: ['end_state:active_count', 'reply_has:2 active']
+Traceback (most recent call last):
+  File "<frozen runpy>", line 201, in _run_module_as_main
+  File "<frozen runpy>", line 87, in _run_code
+  File "/Users/ravindrakasukurthi/Documents/MTech-BitsPilani/Semester-3/Conversational AI (S1-26_AIMLCZG521)-G-128/Group-128-Conversational-AI-Sem-3/experiments/run_tests.py", line 259, in <module>
+    main()
+    ~~~~^^
+  File "/Users/ravindrakasukurthi/Documents/MTech-BitsPilani/Semester-3/Conversational AI (S1-26_AIMLCZG521)-G-128/Group-128-Conversational-AI-Sem-3/experiments/run_tests.py", line 236, in main
+    r = run_case(c, a.tag, extra, workroot, log_path)
+  File "/Users/ravindrakasukurthi/Documents/MTech-BitsPilani/Semester-3/Conversational AI (S1-26_AIMLCZG521)-G-128/Group-128-Conversational-AI-Sem-3/experiments/run_tests.py", line 194, in run_case
+    t = run_session(case["customer"], sess["date"], turns, env)
+  File "/Users/ravindrakasukurthi/Documents/MTech-BitsPilani/Semester-3/Conversational AI (S1-26_AIMLCZG521)-G-128/Group-128-Conversational-AI-Sem-3/experiments/run_tests.py", line 47, in run_session
+    p = subprocess.run(cmd, cwd=ROOT, env=env, capture_output=True, text=True, timeout=1800)
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/subprocess.py", line 671, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/subprocess.py", line 1395, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/subprocess.py", line 2412, in _communicate
+    new_offset, completed = _communicate_io_posix(
+                            ~~~~~~~~~~~~~~~~~~~~~^
+        selector,
+        ^^^^^^^^^
+    ...<4 lines>...
+        endtime,
+        ^^^^^^^^
+        close_on_eof=True)
+        ^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/subprocess.py", line 291, in _communicate_io_posix
+    ready = selector.select(remaining)
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/selectors.py", line 398, in select
+    fd_event_list = self._selector.poll(timeout)
+KeyboardInterrupt
+Traceback (most recent call last):
+  File "<frozen runpy>", line 201, in _run_module_as_main
+  File "<frozen runpy>", line 87, in _run_code
+  File "/Users/ravindrakasukurthi/Documents/MTech-BitsPilani/Semester-3/Conversational AI (S1-26_AIMLCZG521)-G-128/Group-128-Conversational-AI-Sem-3/experiments/run_all.py", line 91, in <module>
+    main()
+    ~~~~^^
+  File "/Users/ravindrakasukurthi/Documents/MTech-BitsPilani/Semester-3/Conversational AI (S1-26_AIMLCZG521)-G-128/Group-128-Conversational-AI-Sem-3/experiments/run_all.py", line 87, in main
+    sh(args, env)
+    ~~^^^^^^^^^^^
+  File "/Users/ravindrakasukurthi/Documents/MTech-BitsPilani/Semester-3/Conversational AI (S1-26_AIMLCZG521)-G-128/Group-128-Conversational-AI-Sem-3/experiments/run_all.py", line 41, in sh
+    r = subprocess.run([sys.executable, "-m"] + args, cwd=ROOT, env=env)
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/subprocess.py", line 671, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/subprocess.py", line 1387, in communicate
+    self.wait()
+    ~~~~~~~~~^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/subprocess.py", line 1445, in wait
+    return self._wait(timeout=timeout)
+           ~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/subprocess.py", line 2357, in _wait
+    (pid, sts) = self._try_wait(0)
+                 ~~~~~~~~~~~~~~^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/subprocess.py", line 2208, in _try_wait
+    (pid, sts) = os.waitpid(self.pid, wait_flags)
+                 ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt
+=== start Thu Dec 10 20:34:36 IST 2026 ===
+Python 3.15.2
+[?2026h[?25l[1Gpulling manifest ⠋ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠙ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠹ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠸ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠼ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠴ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠦ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠧ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠇ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠏ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠋ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠙ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠹ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠸ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠼ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠴ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠦ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠧ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠇ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠏ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest [K
+pulling 5ee4f07cdb9b: 100% ▕██████████████████▏ 1.9 GB                         [K
+pulling 66b9ea09bd5b: 100% ▕██████████████████▏   68 B                         [K
+pulling eb4402837c78: 100% ▕██████████████████▏ 1.5 KB                         [K
+pulling b5c0e5cf74cf: 100% ▕██████████████████▏ 7.4 KB                         [K
+pulling 161ddde4c9cd: 100% ▕██████████████████▏  487 B                         [K
+verifying sha256 digest [K
+writing manifest [K
+removing unused layers [K
+success [K[?25h[?2026l
+[?2026h[?25l[1Gpulling manifest ⠋ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠙ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠹ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠸ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠼ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠴ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠦ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠧ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠇ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠏ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠋ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠙ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠹ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠸ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠼ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠴ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠦ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠧ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠇ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠏ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest [K
+pulling dde5aa3fc5ff: 100% ▕██████████████████▏ 2.0 GB                         [K
+pulling 966de95ca8a6: 100% ▕██████████████████▏ 1.4 KB                         [K
+pulling fcc5a6bec9da: 100% ▕██████████████████▏ 7.7 KB                         [K
+pulling a70ff7e570d9: 100% ▕██████████████████▏ 6.0 KB                         [K
+pulling 56bb8bd477a5: 100% ▕██████████████████▏   96 B                         [K
+pulling 34bb5ab01051: 100% ▕██████████████████▏  561 B                         [K
+verifying sha256 digest [K
+writing manifest [K
+removing unused layers [K
+success [K[?25h[?2026l
+...............                                                          [100%]
+15 passed in 0.44s
